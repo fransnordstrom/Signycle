@@ -79,6 +79,12 @@
   var CHG_ABS = { eur10y: ' pp', yieldCurve: ' pp', spread: '' };
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var STALE_DAYS = 45;
+  // Signals published less often get a longer limit before they are hidden:
+  // monthly series (published a few weeks after the month) and an annual one.
+  var STALE_BY_ID = { urea: 75, pmi: 75, defense: 450 };
+  // Signals for which Signycle has no free, reliable data source. They are not
+  // shown anywhere rather than shown with old or unverifiable numbers.
+  var NO_SOURCE = { bdi: 1, vlcc: 1, lng: 1, scfi: 1, pctc: 1, nbsk: 1, rig: 1, flying: 1, wfe: 1, lithium: 1 };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
@@ -123,11 +129,13 @@
     var d = parseManualDate(sig.date);
     if (!d) return { live: false, text: 'Updated by hand · ' + (sig.date || 'date unknown'), stale: true, days: null };
     var days = Math.floor((Date.now() - d.getTime()) / 86400000);
-    return { live: false, text: 'Updated by hand · ' + sig.date, stale: days > STALE_DAYS, days: days };
+    return { live: false, text: (sig.auto ? 'Updated automatically · ' : 'Updated by hand · ') + sig.date, stale: days > (STALE_BY_ID[sig.id] || STALE_DAYS), days: days };
   }
 
   // Why a value is not shown, or null if it can be shown.
   function rejectReason(id, sig) {
+    if (NO_SOURCE[id]) return 'no free, reliable data source';
+    if (sig) sig.id = id;
     var v = parseFloat(sig && sig.value);
     if (!sig || isNaN(v) || (v === 0 && id !== 'spread' && id !== 'yieldCurve')) return 'no current value';
     var p = PLAUSIBLE[id];
@@ -196,8 +204,10 @@
   function cardMissing(id, reason) {
     var m = META[id];
     var name = m.page ? '<a class="lc-name" href="' + m.page + '">' + esc(m.name) + '</a>' : '<span class="lc-name">' + esc(m.name) + '</span>';
+    var txt = NO_SOURCE[id] ? 'Signycle has no free, reliable source for this price, so no value is shown.'
+      : 'No reliable current value' + (reason ? ' (' + esc(reason) + ')' : '') + ', so it is left out rather than shown out of date.';
     return '<div class="lr-row"><div class="lc-top">' + name + '<span class="lr-tag none">Not shown</span></div>' +
-      '<div class="sc-ctx">No reliable current value' + (reason ? ' (' + esc(reason) + ')' : '') + ', so it is left out rather than shown out of date.</div></div>';
+      '<div class="sc-ctx">' + txt + '</div></div>';
   }
   var FOOT = 'Where the value sits in its own history, and which way it is moving. Not a buy or sell signal. <a href="how-it-works.html">How this is calculated</a> · <a href="what-the-research-says.html">What the research says</a>';
 
@@ -221,7 +231,7 @@
   }
 
   window.SignycleMeta = { SECTORS: SECTORS, META: META, LIVE_IDS: LIVE_IDS, PLAUSIBLE: PLAUSIBLE, BANDS: BANDS,
-    ZONE_HEX: ZONE_HEX, ZONE_LABEL: ZONE_LABEL, MONTHS: MONTHS, STALE_DAYS: STALE_DAYS, FOOT: FOOT,
+    ZONE_HEX: ZONE_HEX, ZONE_LABEL: ZONE_LABEL, MONTHS: MONTHS, STALE_DAYS: STALE_DAYS, NO_SOURCE: NO_SOURCE, FOOT: FOOT,
     esc: esc, fmt: fmt, unitLabel: unitLabel, ordinal: ordinal, monthName: monthName, parseManualDate: parseManualDate,
     freshness: freshness, rejectReason: rejectReason, position: position, chgText: chgText, card: card, cardMissing: cardMissing };
 })();

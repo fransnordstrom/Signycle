@@ -380,12 +380,49 @@ const LIVE_CACHE_MAX_AGE_MS = 30 * 60 * 1000;
 // itself. Called by the Cron Trigger every ~15 min (via checkAlerts), and
 // as a self-healing fallback if that cache goes missing or stale.
 async function refreshLiveCache(env) {
-  const results = await getLivePrices();
+  const [results, salmon] = await Promise.all([getLivePrices(), fetchSalmon()]);
+  const prev = await env.SIGNALS_KV.get('liveSignalsCache', 'json');
+  const weekly = Object.assign({}, prev && prev.weekly);
+  if (salmon) weekly.salmon = salmon;
   await env.SIGNALS_KV.put('liveSignalsCache', JSON.stringify({
     signals: results,
+    weekly: weekly,
     fetchedAt: new Date().toISOString()
   }));
   return results;
+}
+
+// Norwegian salmon export price (NOK/kg), weekly, from Statistics Norway
+// table 03024 (free, no key). Returns { value, date, week } or null.
+// Kept apart from the 15-minute live prices: it is a weekly figure with its
+// own date, and it is not recorded in signal_history or used for alerts.
+async function fetchSalmon() {
+  try {
+    const res = await fetch('https://data.ssb.no/api/v0/en/table/03024', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: [
+          { code: 'VareGrupper2', selection: { filter: 'item', values: ['01'] } },
+          { code: 'ContentsCode', selection: { filter: 'item', values: ['Kilopris'] } },
+          { code: 'Tid', selection: { filter: 'top', values: ['1'] } }
+        ],
+        response: { format: 'json-stat2' }
+      })
+    });
+    const d = await res.json();
+    const value = d && d.value && d.value[0];
+    const week = d && d.dimension && Object.keys(d.dimension.Tid.category.index)[0]; // e.g. "2026U47"
+    const m = /^(\d{4})U(\d{2})$/.exec(week || '');
+    if (typeof value !== 'number' || !m) return null;
+    // Sunday that ends the ISO week
+    const y = +m[1], w = +m[2];
+    const jan4 = new Date(Date.UTC(y, 0, 4));
+    const monday1 = new Date(jan4.getTime() - ((jan4.getUTCDay() + 6) % 7) * 86400000);
+    const sunday = new Date(monday1.getTime() + ((w - 1) * 7 + 6) * 86400000);
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return { value: value, week: w, date: sunday.getUTCDate() + ' ' + MON[sunday.getUTCMonth()] + ' ' + y };
+  } catch (e) { return null; }
 }
 
 // What GET /api/signals actually calls: reads the cron-refreshed KV cache
@@ -445,6 +482,14 @@ export default {
       // Recalculate sellZoneCount from actual zones
       data.sellZoneCount = Object.values(data.signals)
         .filter(s => s.zone === 'sell' || s.zone === 'warn').length;
+
+      // Weekly figures with their own date (not live, not part of alerts).
+      const cacheObj = await env.SIGNALS_KV.get('liveSignalsCache', 'json');
+      const weekly = (cacheObj && cacheObj.weekly) || {};
+      if (weekly.salmon && weekly.salmon.value) {
+        data.signals.salmon = { value: weekly.salmon.value, unit: 'NOK/kg', date: weekly.salmon.date, live: false, auto: true,
+          src: 'Statistics Norway (SSB) export price, week ' + weekly.salmon.week };
+      }
 
       data.liveUpdated = new Date().toISOString();
 

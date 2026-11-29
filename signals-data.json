@@ -42,10 +42,10 @@
       "date": "10 Sep 2026"
     },
     "salmon": {
-      "value": 73.35,
+      "value": 76.15,
       "unit": "NOK/kg",
-      "date": "8 Nov 2026",
-      "src": "Statistics Norway (SSB) export price, week 45"
+      "date": "22 Nov 2026",
+      "src": "Statistics Norway (SSB) export price, week 47"
     },
     "urea": {
       "value": 420,
@@ -74,9 +74,10 @@
       "date": "24 Sep 2026"
     },
     "defense": {
-      "value": 2.4,
+      "value": 2.3,
       "unit": "% GDP",
-      "date": "22 Apr 2026"
+      "date": "29 Jun 2026",
+      "src": "NATO, 2025 figure for European Allies and Canada combined"
     },
     "pmi": {
       "value": 51.4,

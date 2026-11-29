@@ -19,6 +19,7 @@
   // Must match worker.js's LIVE_TICKERS keys plus eur10y (ECB) and yieldCurve
   // (FRED) — the only signals the Worker actually prices live. Everything
   // else in its KV is just a stale mirror of a past manual publish.
+  var AUTO_IDS = { salmon: 1 };
   var LIVE_IDS = { brent:1, wti:1, spread:1, copper:1, alum:1, gold:1, steel:1, ironore:1, lithium:1, eur10y:1, yieldCurve:1 };
 
   var style = document.createElement('style');
@@ -109,6 +110,12 @@
     for (k in (manualData.signals || {})) merged.signals[k] = manualData.signals[k];
     if (workerData && workerData.signals) {
       for (k in workerData.signals) {
+        // Weekly figures the Worker fetches automatically, with their own date.
+        if (AUTO_IDS[k]) {
+          var wa = workerData.signals[k];
+          if (wa && wa.auto && wa.date && parseFloat(wa.value) > 0) merged.signals[k] = { value: wa.value, unit: wa.unit, date: wa.date, src: wa.src, auto: true };
+          continue;
+        }
         if (!LIVE_IDS[k]) continue;
         var w = workerData.signals[k], v = w.value;
         // Treat 0, null and NaN from the Worker as missing.

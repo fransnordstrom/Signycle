@@ -6,7 +6,7 @@
   var M = window.SignycleMeta;
   var box = document.getElementById('artLive');
   if (!M || !box) return;
-  var ids = (box.getAttribute('data-art-signals') || '').split(',').filter(function(id) { return id && M.META[id]; });
+  var ids = (box.getAttribute('data-art-signals') || '').split(',').filter(function(id) { return id && M.META[id] && !M.NO_SOURCE[id]; });
   var rows = document.getElementById('artLiveRows');
   if (!ids.length) { (box.closest('.art-live') || box).style.display = 'none'; return; }
   var foot = box.querySelector('.lc-foot');
