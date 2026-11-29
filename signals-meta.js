@@ -209,10 +209,101 @@
     return '<div class="lr-row"><div class="lc-top">' + name + '<span class="lr-tag none">Not shown</span></div>' +
       '<div class="sc-ctx">' + txt + '</div></div>';
   }
+
+  // 20-year chart: monthly history (real terms for dollar prices), the middle-80% band,
+  // the median, and today's value. Renders into el; safe to call repeatedly.
+  function chart(el, id, sig, ranges) {
+    var r = ranges && ranges.signals && ranges.signals[id];
+    if (!el || !r || !r.series) return;
+    var unit = (sig && sig.unit) || el.getAttribute('data-unit') || '', ser = r.series, n = ser.length;
+    var y0 = +r.from.slice(0, 4), m0 = +r.from.slice(5, 7) - 1;
+    var monthLabel = function(i) { var t = m0 + i; return MONTHS[t % 12] + ' ' + (y0 + Math.floor(t / 12)); };
+    var today = sig && !isNaN(parseFloat(sig.value)) ? parseFloat(sig.value) : null;
+    var cs = window.getComputedStyle(el), avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var W = Math.max(280, Math.round(avail || 720)), narrow = W < 520;
+    var key = today + '|' + W;
+    if (el._lrKey === key) return;
+    el._lrKey = key; el._lrArgs = [id, sig, ranges];
+    if (!chart._resize) {
+      chart._resize = true;
+      var tmr; window.addEventListener('resize', function() { clearTimeout(tmr); tmr = setTimeout(function() {
+        document.querySelectorAll('[data-lr-chart]').forEach(function(x) { if (x._lrArgs) chart(x, x._lrArgs[0], x._lrArgs[1], x._lrArgs[2]); });
+      }, 200); });
+    }
+    var xs = r.sorted, q = function(f) { return xs[Math.min(xs.length - 1, Math.floor(f * xs.length))]; };
+    var p10 = q(0.1), p50 = q(0.5), p90 = q(0.9);
+    var lo = Math.min.apply(null, ser.concat(today != null ? [today] : [])), hi = Math.max.apply(null, ser.concat(today != null ? [today] : []));
+    var span = hi - lo || 1; lo -= span * 0.06; hi += span * 0.06;
+    // nice ticks
+    var step = Math.pow(10, Math.floor(Math.log10(span / 4))), k = span / 4 / step;
+    step *= k <= 1 ? 1 : k <= 2 ? 2 : k <= 5 ? 5 : 10;
+    var ticks = []; for (var t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(+t.toFixed(6));
+    var H = narrow ? 220 : 280, pl = narrow ? 46 : 56, pr = narrow ? 70 : 92, pt = 14, pb = 28, cw = W - pl - pr, ch = H - pt - pb;
+    var X = function(i) { return pl + i / (n) * cw; }, Y = function(v) { return pt + (hi - v) / (hi - lo) * ch; };
+    var path = ser.map(function(v, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); }).join('');
+    var g = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" class="lc-svg" role="img" aria-label="' + esc(META[id].name) + ', monthly, ' + monthLabel(0) + ' to ' + monthLabel(n - 1) +
+      '. Middle 80% of months between ' + fmt(p10, unit) + ' and ' + fmt(p90, unit) + '; median ' + fmt(p50, unit) + (today != null ? '; today ' + fmt(today, unit) : '') + '.">';
+    g += '<rect x="' + pl + '" y="' + Y(p90).toFixed(1) + '" width="' + cw + '" height="' + (Y(p10) - Y(p90)).toFixed(1) + '" fill="#c8d6e5" opacity="0.45"></rect>';
+    ticks.forEach(function(t) {
+      g += '<line x1="' + pl + '" x2="' + (pl + cw) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="#e7ecef" stroke-width="1"></line>' +
+        '<text x="' + (pl - 8) + '" y="' + (Y(t) + 4).toFixed(1) + '" text-anchor="end" class="lc-ax">' + esc(fmt(t, unit)) + '</text>';
+    });
+    g += '<line x1="' + pl + '" x2="' + (pl + cw) + '" y1="' + Y(p50).toFixed(1) + '" y2="' + Y(p50).toFixed(1) + '" stroke="#7b8ca3" stroke-width="1"></line>' +
+      '<text x="' + (pl + 6) + '" y="' + (Y(p50) - 5).toFixed(1) + '" class="lc-ax lc-halo">median</text>';
+    for (var yr = y0 + 1; yr <= y0 + Math.ceil(n / 12); yr++) {
+      if ((yr % (narrow ? 6 : 4)) !== 0) continue;
+      var xi = (yr - y0) * 12 - m0; if (xi < 0 || xi > n) continue;
+      g += '<text x="' + X(xi).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" class="lc-ax">' + yr + '</text>';
+    }
+    g += '<path d="' + path + '" fill="none" stroke="#1e3a5f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>';
+    if (today != null) {
+      g += '<circle cx="' + X(n).toFixed(1) + '" cy="' + Y(today).toFixed(1) + '" r="5" fill="#1e3a5f" stroke="#fff" stroke-width="2"></circle>' +
+        '<text x="' + (X(n) + 9).toFixed(1) + '" y="' + (Y(today) - 9).toFixed(1) + '" class="lc-ax">Today</text>' +
+        '<text x="' + (X(n) + 9).toFixed(1) + '" y="' + (Y(today) + 4).toFixed(1) + '" class="lc-lab">' + esc(fmt(today, unit)) + '</text>';
+    }
+    g += '<line class="lc-cross" x1="0" x2="0" y1="' + pt + '" y2="' + (pt + ch) + '" stroke="#0c1c2e" stroke-opacity="0.35" stroke-width="1" style="display:none"></line>' +
+      '<circle class="lc-hdot" r="4" fill="#1e3a5f" stroke="#fff" stroke-width="2" style="display:none"></circle>' +
+      '<rect class="lc-hit" x="' + pl + '" y="' + pt + '" width="' + cw + '" height="' + ch + '" fill="transparent" tabindex="0"></rect></svg>';
+    // yearly averages as the table view
+    var rows = '', yrs = {};
+    ser.forEach(function(v, i) { var yy = y0 + Math.floor((m0 + i) / 12); (yrs[yy] = yrs[yy] || []).push(v); });
+    Object.keys(yrs).forEach(function(yy) { var a = yrs[yy]; rows += '<tr><td>' + yy + (a.length < 12 ? ' (' + a.length + ' months)' : '') + '</td><td>' + esc(fmt(a.reduce(function(s, x) { return s + x; }, 0) / a.length, unit)) + '</td></tr>'; });
+    el.innerHTML = '<div class="lc-head"><b>' + esc(META[id].name) + ' over 20 years</b><span>' + (r.adj ? 'Monthly averages in today&rsquo;s dollars (adjusted for US inflation)' : 'Monthly averages') +
+      '. Shaded: the middle 80% of months. Line: the median.</span></div><div class="lc-wrap">' + g + '<div class="lc-tip" role="status"></div></div>' +
+      '<div class="lc-src">Source: ' + esc(r.src) + '.' + (r.note ? ' ' + esc(r.note) : '') + '</div>' +
+      '<details class="lc-tbl"><summary>Show yearly averages</summary><table><thead><tr><th>Year</th><th>Average' + (r.adj ? ' (today&rsquo;s dollars)' : '') + '</th></tr></thead><tbody>' + rows + '</tbody></table></details>';
+    var svg = el.querySelector('svg'), tip = el.querySelector('.lc-tip'), cross = el.querySelector('.lc-cross'), hd = el.querySelector('.lc-hdot'), hit = el.querySelector('.lc-hit');
+    function show(i) {
+      i = Math.max(0, Math.min(n - 1, i));
+      var x = X(i), y = Y(ser[i]);
+      cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.style.display = '';
+      hd.setAttribute('cx', x); hd.setAttribute('cy', y); hd.style.display = '';
+      tip.textContent = '';
+      var b = document.createElement('b'); b.textContent = fmt(ser[i], unit); tip.appendChild(b);
+      tip.appendChild(document.createTextNode(' ' + monthLabel(i) + (r.adj ? ' · today’s dollars' : '')));
+      var rect = svg.getBoundingClientRect(), sc = rect.width / W;
+      tip.style.left = Math.max(70, Math.min(rect.width - 70, x * sc)) + 'px'; tip.style.top = Math.max(0, y * sc - 44) + 'px';
+      tip.style.display = 'block'; svg._i = i;
+    }
+    function hide() { cross.style.display = 'none'; hd.style.display = 'none'; tip.style.display = 'none'; }
+    function at(clientX) { var rect = svg.getBoundingClientRect(); return Math.round(((clientX - rect.left) / (rect.width / W) - pl) / cw * n); }
+    hit.addEventListener('pointermove', function(e) { show(at(e.clientX)); });
+    hit.addEventListener('pointerleave', hide);
+    hit.addEventListener('focus', function() { show(n - 1); });
+    hit.addEventListener('blur', hide);
+    hit.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); show((svg._i == null ? n - 1 : svg._i) + (e.key === 'ArrowLeft' ? -1 : 1)); }
+    });
+  }
   var FOOT = 'Where the value sits in its own history, and which way it is moving. Not a buy or sell signal. <a href="how-it-works.html">How this is calculated</a> · <a href="what-the-research-says.html">What the research says</a>';
 
   // Card styles, shared by every page that shows a signal.
-  var css = '.lc-top{display:flex;justify-content:space-between;align-items:center;gap:0.6rem}.lc-name{font-size:0.92rem;font-weight:700;color:var(--ink,#0c1c2e);text-decoration:none}a.lc-name:hover{color:var(--green,#00956e)}' +
+  var css = ''+
+    '.lc-head b{display:block;font-size:1rem;color:var(--ink,#0c1c2e)}.lc-head span{display:block;font-size:0.78rem;color:var(--text,#475569);margin-top:0.15rem}' +
+    '.lc-wrap{position:relative;margin-top:0.6rem}.lc-svg{width:100%;height:auto;display:block;touch-action:pan-y}.lc-ax{font:10px var(--mono,monospace);fill:#7b8794}.lc-lab{font:600 11px var(--sans,sans-serif);fill:var(--ink,#0c1c2e)}.lc-halo{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}' +
+    '.lc-hit{cursor:crosshair;outline:none}.lc-tip{display:none;position:absolute;transform:translateX(-50%);background:#fff;border:1px solid var(--border,#e5e9ec);border-radius:8px;padding:0.3rem 0.55rem;font-size:0.74rem;color:var(--text,#475569);white-space:nowrap;box-shadow:0 2px 8px rgba(12,28,46,.08);pointer-events:none}.lc-tip b{color:var(--ink,#0c1c2e);margin-right:0.3rem}' +
+    '.lc-src{font-size:0.7rem;color:var(--muted,#94a3b8);margin-top:0.5rem}.lc-tbl{margin-top:0.5rem;font-size:0.8rem}.lc-tbl summary{cursor:pointer;color:var(--green,#00956e);font-weight:600}.lc-tbl table{border-collapse:collapse;margin-top:0.4rem}.lc-tbl td,.lc-tbl th{padding:0.2rem 1rem 0.2rem 0;text-align:left;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--border,#e5e9ec)}' +
+    '.lc-top{display:flex;justify-content:space-between;align-items:center;gap:0.6rem}.lc-name{font-size:0.92rem;font-weight:700;color:var(--ink,#0c1c2e);text-decoration:none}a.lc-name:hover{color:var(--green,#00956e)}' +
     '.lc-val{font-size:1.75rem;font-weight:700;letter-spacing:-0.02em;line-height:1.15;color:var(--ink,#0c1c2e);font-variant-numeric:tabular-nums;margin-top:0.3rem}.lc-val small{font-size:0.78rem;font-weight:500;color:var(--muted,#94a3b8);margin-left:0.35rem;letter-spacing:0}' +
     '.lr-row .sc-ctx{font-size:0.8rem;margin-top:0.15rem;color:var(--text,#475569)}.lr-row .pos-meta{margin-top:0.45rem;font-size:0.7rem;color:var(--muted,#94a3b8);display:flex;align-items:center;gap:0.3rem}.lr-row .dot-live{width:6px;height:6px;border-radius:50%;background:var(--green,#00956e);display:inline-block}' +
     '.lc-foot{margin-top:0.9rem;font-size:0.72rem;line-height:1.5;color:var(--muted,#94a3b8)}.lc-foot a{color:var(--green,#00956e);font-weight:600;text-decoration:none}' +
@@ -233,5 +324,5 @@
   window.SignycleMeta = { SECTORS: SECTORS, META: META, LIVE_IDS: LIVE_IDS, PLAUSIBLE: PLAUSIBLE, BANDS: BANDS,
     ZONE_HEX: ZONE_HEX, ZONE_LABEL: ZONE_LABEL, MONTHS: MONTHS, STALE_DAYS: STALE_DAYS, NO_SOURCE: NO_SOURCE, FOOT: FOOT,
     esc: esc, fmt: fmt, unitLabel: unitLabel, ordinal: ordinal, monthName: monthName, parseManualDate: parseManualDate,
-    freshness: freshness, rejectReason: rejectReason, position: position, chgText: chgText, card: card, cardMissing: cardMissing };
+    freshness: freshness, rejectReason: rejectReason, position: position, chgText: chgText, card: card, cardMissing: cardMissing, chart: chart };
 })();

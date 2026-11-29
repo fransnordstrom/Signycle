@@ -34,7 +34,7 @@
   function withMeta(cb) {
     if (window.SignycleMeta) return cb();
     var s = document.createElement('script');
-    s.src = '/signals-meta.js?v=4';
+    s.src = '/signals-meta.js?v=6';
     s.onload = cb;
     s.onerror = cb;
     document.head.appendChild(s);
@@ -101,6 +101,12 @@
       el.textContent = M.ZONE_LABEL[sig.zone] || '';
       el.className = 'lr-tag ' + sig.zone;
     });
+    // 20-year charts: <div data-lr-chart="brent" data-unit="$/bbl">
+    window.SignycleRanges = ranges;
+    if (M && M.chart) document.querySelectorAll('[data-lr-chart]').forEach(function(el) {
+      var id = el.getAttribute('data-lr-chart');
+      M.chart(el, id, d.signals && d.signals[id], ranges);
+    });
     document.dispatchEvent(new CustomEvent('signalsLoaded', { detail: d }));
   }
 
@@ -128,7 +134,7 @@
   }
 
   function loadSignals() {
-    var rp = ranges ? Promise.resolve(ranges) : getJSON(RANGES_SOURCE + '?v=3').then(function(r) { ranges = r; return r; }).catch(function() { return null; });
+    var rp = ranges ? Promise.resolve(ranges) : getJSON(RANGES_SOURCE + '?v=4').then(function(r) { ranges = r; return r; }).catch(function() { return null; });
     Promise.all([getJSON(FALLBACK_SOURCE + '?v=' + Date.now()), rp])
       .then(function(res) {
         var manualData = res[0];
