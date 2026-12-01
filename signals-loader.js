@@ -34,7 +34,7 @@
   function withMeta(cb) {
     if (window.SignycleMeta) return cb();
     var s = document.createElement('script');
-    s.src = '/signals-meta.js?v=6';
+    s.src = '/signals-meta.js?v=7';
     s.onload = cb;
     s.onerror = cb;
     document.head.appendChild(s);
@@ -134,7 +134,7 @@
   }
 
   function loadSignals() {
-    var rp = ranges ? Promise.resolve(ranges) : getJSON(RANGES_SOURCE + '?v=4').then(function(r) { ranges = r; return r; }).catch(function() { return null; });
+    var rp = ranges ? Promise.resolve(ranges) : getJSON(RANGES_SOURCE + '?d=' + new Date().toISOString().slice(0, 10)).then(function(r) { ranges = r; return r; }).catch(function() { return null; });
     Promise.all([getJSON(FALLBACK_SOURCE + '?v=' + Date.now()), rp])
       .then(function(res) {
         var manualData = res[0];

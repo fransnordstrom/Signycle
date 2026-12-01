@@ -1,15 +1,19 @@
 {
-  "updated": "2026-09-10",
+  "updated": "2026-12-01",
   "signals": {
     "brent": {
-      "value": 108.7,
+      "value": 125.0,
       "unit": "$/bbl",
-      "date": "10 Sep 2026"
+      "date": "31 Oct 2026",
+      "src": "World Bank Pink Sheet, October 2026 average",
+      "auto": true
     },
     "wti": {
-      "value": 91.5,
+      "value": 97.7,
       "unit": "$/bbl",
-      "date": "9 Jun 2026"
+      "date": "31 Oct 2026",
+      "src": "World Bank Pink Sheet, October 2026 average",
+      "auto": true
     },
     "vlcc": {
       "value": 1263569,
@@ -27,31 +31,39 @@
       "date": "9 Jun 2026"
     },
     "copper": {
-      "value": 13200,
+      "value": 14508.0,
       "unit": "$/t",
-      "date": "9 Jun 2026"
+      "date": "31 Oct 2026",
+      "src": "World Bank Pink Sheet, October 2026 average",
+      "auto": true
     },
     "alum": {
-      "value": 3478,
+      "value": 3061.0,
       "unit": "$/t",
-      "date": "22 Apr 2026"
+      "date": "31 Oct 2026",
+      "src": "World Bank Pink Sheet, October 2026 average",
+      "auto": true
     },
     "gold": {
-      "value": 4365.1,
+      "value": 4105.0,
       "unit": "$/oz",
-      "date": "10 Sep 2026"
+      "date": "31 Oct 2026",
+      "src": "World Bank Pink Sheet, October 2026 average",
+      "auto": true
     },
     "salmon": {
       "value": 76.15,
       "unit": "NOK/kg",
       "date": "22 Nov 2026",
-      "src": "Statistics Norway (SSB) export price, week 47"
+      "src": "Statistics Norway (SSB) export price, week 47",
+      "auto": true
     },
     "urea": {
-      "value": 420,
+      "value": 420.0,
       "unit": "$/t",
       "date": "31 Oct 2026",
-      "src": "World Bank Pink Sheet, October 2026 average"
+      "src": "World Bank Pink Sheet, October 2026 average",
+      "auto": true
     },
     "steel": {
       "value": 1192,
@@ -59,19 +71,25 @@
       "date": "9 Jun 2026"
     },
     "ironore": {
-      "value": 96,
+      "value": 90.8,
       "unit": "$/t",
-      "date": "22 Apr 2026"
+      "date": "31 Oct 2026",
+      "src": "World Bank Pink Sheet, October 2026 average",
+      "auto": true
     },
     "eur10y": {
-      "value": 2.93,
+      "value": 3.31,
       "unit": "%",
-      "date": "22 Apr 2026"
+      "date": "27 Nov 2026",
+      "src": "European Central Bank, AAA euro area 10-year yield",
+      "auto": true
     },
     "yieldCurve": {
-      "value": 0.31,
+      "value": 0.19,
       "unit": "%",
-      "date": "24 Sep 2026"
+      "date": "30 Nov 2026",
+      "src": "FRED T10Y2Y (US 10-year minus 2-year yield)",
+      "auto": true
     },
     "defense": {
       "value": 2.3,
@@ -120,9 +138,11 @@
       "date": "22 Apr 2026"
     },
     "spread": {
-      "value": 4.5,
+      "value": 27.3,
       "unit": "$/bbl",
-      "date": "9 Jun 2026"
+      "date": "31 Oct 2026",
+      "src": "World Bank Pink Sheet, October 2026 average",
+      "auto": true
     }
   }
 }

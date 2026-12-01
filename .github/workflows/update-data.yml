@@ -1,0 +1,41 @@
+# Daily data update: refreshes signal-ranges.json and the official fallback values in
+# signals-data.json from the World Bank, ECB, FRED and Statistics Norway, then commits the
+# change to main, which Cloudflare Pages deploys. See tools/update_data.py.
+# If a source breaks, the job fails (GitHub emails the repo owner) and nothing is changed;
+# the site hides values once they are too old.
+name: Update data
+
+on:
+  schedule:
+    - cron: '41 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install openpyxl==3.1.5
+      - run: python3 -I tools/update_data.py --data "$RUNNER_TEMP/signycle-data"
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- signals-data.json signal-ranges.json; then
+            echo "No data changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add signals-data.json signal-ranges.json
+          git commit -m "Daily data update"
+          git push

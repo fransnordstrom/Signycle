@@ -81,7 +81,13 @@
   var STALE_DAYS = 45;
   // Signals published less often get a longer limit before they are hidden:
   // monthly series (published a few weeks after the month) and an annual one.
-  var STALE_BY_ID = { urea: 75, pmi: 75, defense: 450 };
+  // Days before a stored (non-live) value is hidden. tools/update_data.py refreshes these
+  // daily from official sources: monthly World Bank averages (published early in the next
+  // month), weekly SSB salmon prices and daily ECB/FRED yields. If the job stops working,
+  // the values hide themselves instead of going quietly stale.
+  var MONTHLY = 75;
+  var STALE_BY_ID = { brent: MONTHLY, wti: MONTHLY, spread: MONTHLY, copper: MONTHLY, alum: MONTHLY, gold: MONTHLY,
+    ironore: MONTHLY, urea: MONTHLY, salmon: 28, eur10y: 14, yieldCurve: 14, pmi: 75, defense: 450 };
   // Signals for which Signycle has no free, reliable data source. They are not
   // shown anywhere rather than shown with old or unverifiable numbers.
   var NO_SOURCE = { bdi: 1, vlcc: 1, lng: 1, scfi: 1, pctc: 1, nbsk: 1, rig: 1, flying: 1, wfe: 1, lithium: 1 };

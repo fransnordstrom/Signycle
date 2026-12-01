@@ -1,0 +1,241 @@
+"""Daily data update for Signycle. Runs in GitHub Actions (.github/workflows/update-data.yml);
+nothing on the site needs to be updated by hand.
+
+It writes two files in the repo root, and only when the data actually changed:
+- signal-ranges.json: 20 years of monthly history for each signal with free long-run data,
+  used for the percentile, the 3-month change and the 20-year charts.
+- signals-data.json: the latest official value for those signals. The site shows it when
+  the Worker has no live price (and always for urea and salmon, which have no live price).
+
+Run locally:  python3 -I tools/update_data.py [--data DIR] [--pinksheet URL] [--dry-run]
+Downloads go into --data (default: a new temporary directory; treat them as untrusted input).
+
+Sources
+- World Bank Commodity Price Data (Pink Sheet), monthly xlsx: Brent, WTI, copper, aluminium,
+  gold, iron ore, urea. Its URL changes with each monthly release, so it is read from
+  https://www.worldbank.org/en/research/commodity-markets unless --pinksheet is given.
+- FRED: CPIAUCSL (US CPI, for real-terms history), T10Y2Y (US 10Y-2Y spread, daily).
+- ECB: YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y (AAA euro area 10-year spot yield, daily).
+- Statistics Norway table 03024: weekly salmon export price (NOK/kg).
+
+Safety checks: every series must reach recent months, and no new value may differ from the
+previous one by more than MAX_JUMP. If a check fails the script exits with an error and
+writes nothing, so a broken source cannot put wrong numbers on the site; the old values stay
+and are hidden automatically by the site once they are too old (see signals-meta.js).
+"""
+import argparse, calendar, csv, datetime, json, os, re, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RANGES = os.path.join(ROOT, 'signal-ranges.json')
+DATA = os.path.join(ROOT, 'signals-data.json')
+YEARS = 20
+CM_PAGE = 'https://www.worldbank.org/en/research/commodity-markets'
+PINK_RE = re.compile(r'https://thedocs\.worldbank\.org/en/doc/[0-9a-f]{32}-\d+/related/CMO-Historical-Data-Monthly\.xlsx')
+# Largest accepted change from the previous stored value (as a fraction), per update.
+MAX_JUMP = 0.5
+UA = 'Mozilla/5.0 (compatible; signycle-data-update)'
+
+
+def get(url, path, post=None, ua=None):
+    if os.path.exists(path) and os.path.getsize(path) > 1000:
+        return path
+    cmd = ['curl', '-sfL', '--retry', '3', '-m', '120', '-o', path, url]
+    if ua:  # FRED refuses browser-like user agents, so this is only set where needed
+        cmd[1:1] = ['-A', ua]
+    if post:
+        cmd[1:1] = ['-X', 'POST', '-H', 'Content-Type: application/json', '-d', post]
+    subprocess.run(cmd, check=True)
+    return path
+
+
+def monthly_mean(pairs):
+    acc = {}
+    for d, v in pairs:
+        acc.setdefault(d[:7], []).append(v)
+    return {k: sum(v) / len(v) for k, v in acc.items()}
+
+
+def fred_daily(data, sid):
+    p = get('https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + sid, os.path.join(data, sid + '.csv'))
+    rows = list(csv.reader(open(p)))[1:]
+    return [(r[0], float(r[1])) for r in rows if len(r) == 2 and r[1] not in ('', '.')]
+
+
+def day_label(d):
+    return '%d %s %d' % (d.day, calendar.month_abbr[d.month], d.year)
+
+
+def month_end(ym):
+    y, m = int(ym[:4]), int(ym[5:7])
+    return datetime.date(y, m, calendar.monthrange(y, m)[1])
+
+
+def fail(msg):
+    print('ERROR:', msg, file=sys.stderr)
+    sys.exit(1)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--data')
+    ap.add_argument('--pinksheet')
+    ap.add_argument('--dry-run', action='store_true')
+    a = ap.parse_args()
+    data = a.data or tempfile.mkdtemp(prefix='signycle-')
+    os.makedirs(data, exist_ok=True)
+    import openpyxl  # python3 -m pip install openpyxl
+
+    today = datetime.date.today()
+    pink_url = a.pinksheet
+    if not pink_url:
+        page = open(get(CM_PAGE, os.path.join(data, 'cm.html'), ua=UA), encoding='utf-8', errors='replace').read()
+        found = sorted(set(PINK_RE.findall(page)))
+        if len(found) != 1:
+            fail('expected one Pink Sheet link on %s, found %r' % (CM_PAGE, found))
+        pink_url = found[0]
+    print('Pink Sheet:', pink_url)
+
+    wb = openpyxl.load_workbook(get(pink_url, os.path.join(data, 'cmo.xlsx')), read_only=True, data_only=True)
+    rows = list(wb['Monthly Prices'].iter_rows(values_only=True))
+    hdr = rows[4]
+    updated = str(rows[3][0]).replace('Updated on ', '')
+
+    def pink(name):
+        col = [i for i, h in enumerate(hdr) if h and str(h).strip().startswith(name)]
+        if len(col) != 1:
+            fail('Pink Sheet column %r: %r' % (name, col))
+        out = {}
+        for r in rows[6:]:
+            if r[0] and isinstance(r[col[0]], (int, float)):
+                out[r[0][:4] + '-' + r[0][5:7]] = float(r[col[0]])
+        return out
+
+    cpi = monthly_mean(fred_daily(data, 'CPIAUCSL'))
+    cpi_last = max(cpi)
+
+    def real(series):
+        base = cpi[cpi_last]
+        return {m: v * base / cpi.get(m, base) for m, v in series.items()}
+
+    # Statistics Norway weekly salmon
+    ssb = get('https://data.ssb.no/api/v0/en/table/03024', os.path.join(data, 'ssb.json'),
+              post=json.dumps({"query": [{"code": "VareGrupper2", "selection": {"filter": "item", "values": ["01"]}},
+                                         {"code": "ContentsCode", "selection": {"filter": "item", "values": ["Kilopris"]}}],
+                               "response": {"format": "json-stat2"}}))
+    d = json.load(open(ssb))
+    weeks = sorted(d['dimension']['Tid']['category']['index'].items(), key=lambda kv: kv[1])
+    salmon_pairs, salmon_weeks = [], []
+    for wk, i in weeks:
+        v = d['value'][i]
+        if v is None:
+            continue
+        try:
+            y, w = int(wk[:4]), int(wk[5:])
+            thu = datetime.date.fromisocalendar(y, w, 4)
+        except ValueError:
+            continue
+        salmon_pairs.append((thu.isoformat(), float(v)))
+        salmon_weeks.append((y, w, float(v)))
+    salmon = monthly_mean(salmon_pairs)
+
+    ecb = get('https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?startPeriod=2004-09-01&format=csvdata',
+              os.path.join(data, 'ecb.csv'))
+    eur_daily = [(r['TIME_PERIOD'], float(r['OBS_VALUE'])) for r in csv.DictReader(open(ecb)) if r['OBS_VALUE']]
+    yc_daily = fred_daily(data, 'T10Y2Y')
+
+    brent, wti = pink('Crude oil, Brent'), pink('Crude oil, WTI')
+    spread = {m: brent[m] - wti[m] for m in brent if m in wti}
+    nominal = {'brent': brent, 'wti': wti, 'spread': spread, 'copper': pink('Copper'), 'alum': pink('Aluminum'),
+               'gold': pink('Gold'), 'ironore': pink('Iron ore'), 'urea': pink('Urea')}
+    WB = 'World Bank Commodity Price Data (Pink Sheet), ' + updated
+    FUT = 'History is the monthly average spot price; the live price is the front-month futures contract'
+    SIG = {
+        'brent': (real(brent), True, WB, FUT + ', which can differ by several dollars, most when supply is tight.'),
+        'wti': (real(wti), True, WB, FUT + '.'),
+        'spread': (real(spread), True, WB, 'History uses monthly average spot prices; the live spread uses front-month futures.'),
+        'copper': (real(nominal['copper']), True, WB, 'History is the LME price; the live price is COMEX futures, which can differ by several percent.'),
+        'alum': (real(nominal['alum']), True, WB, 'History is the LME price; the live price is COMEX futures, which can differ by several percent.'),
+        'gold': (real(nominal['gold']), True, WB, ''),
+        'ironore': (real(nominal['ironore']), True, WB, 'The World Bank series is 62% Fe from December 2008 and 63.5% Fe before that.'),
+        'urea': (real(nominal['urea']), True, WB, ''),
+        'salmon': (salmon, False, 'Statistics Norway (SSB), table 03024, weekly export price', 'Not adjusted for inflation or season.'),
+        'eur10y': (monthly_mean(eur_daily), False, 'European Central Bank, AAA euro area 10-year spot yield', ''),
+        'yieldCurve': (monthly_mean(yc_daily), False, 'Federal Reserve Bank of St. Louis (FRED), T10Y2Y', ''),
+    }
+
+    # Every series must reach recent months; a stale source is an error, not a silent gap.
+    for k, (ser, *_rest) in SIG.items():
+        last = max(ser)
+        age = (today.year - int(last[:4])) * 12 + today.month - int(last[5:7])
+        if age > 4:
+            fail('%s: latest month is %s' % (k, last))
+
+    def r4(x):
+        return float('%.4g' % x)
+
+    ranges = {'built': today.isoformat(), 'cpiMonth': cpi_last, 'years': YEARS, 'signals': {}}
+    for k, (ser, adj, src, note) in SIG.items():
+        ms = sorted(ser)
+        last = ms[-1]
+        start = '%d-%s' % (int(last[:4]) - YEARS, last[5:])
+        months = [m for m in ms if m > start]
+        win = [ser[m] for m in months]
+        if len(win) < 200:
+            fail('%s: only %d months of history' % (k, len(win)))
+        ranges['signals'][k] = {
+            'from': months[0], 'to': last, 'n': len(win), 'adj': adj, 'src': src, 'note': note,
+            'sorted': sorted(r4(x) for x in win),
+            'series': [r4(x) for x in win],  # same months in order, for the 20-year chart (real terms if adj)
+            # recent monthly averages in plain (nominal) units, for the 3-month change
+            'recent': {m: r4(ser[m] * cpi.get(m, cpi[cpi_last]) / cpi[cpi_last] if adj else ser[m]) for m in ms[-8:]},
+        }
+
+    # Latest official values for signals-data.json
+    latest = {}
+    for k, ser in nominal.items():
+        m = max(ser)
+        latest[k] = (ser[m], day_label(month_end(m)),
+                     'World Bank Pink Sheet, %s %s average' % (calendar.month_name[int(m[5:])], m[:4]))
+    dd, v = eur_daily[-1]
+    latest['eur10y'] = (v, day_label(datetime.date.fromisoformat(dd)), 'European Central Bank, AAA euro area 10-year yield')
+    dd, v = yc_daily[-1]
+    latest['yieldCurve'] = (v, day_label(datetime.date.fromisoformat(dd)), 'FRED T10Y2Y (US 10-year minus 2-year yield)')
+    y, w, v = salmon_weeks[-1]
+    latest['salmon'] = (v, day_label(datetime.date.fromisocalendar(y, w, 7)), 'Statistics Norway (SSB) export price, week %d' % w)
+
+    sd = json.load(open(DATA))
+    changed = []
+    for k, (v, date, src) in latest.items():
+        old = sd['signals'].get(k, {})
+        v = round(v, 2)
+        try:
+            ov = float(old.get('value'))
+        except (TypeError, ValueError):
+            ov = None
+        # Only compare against a value this job wrote before (hand-entered ones may be months old).
+        if old.get('auto') and ov and k not in ('spread', 'yieldCurve') and abs(v / ov - 1) > MAX_JUMP:
+            fail('%s jumped from %s to %s' % (k, ov, v))
+        new = {'value': v, 'unit': old.get('unit', ''), 'date': date, 'src': src, 'auto': True}
+        if old != new:
+            sd['signals'][k] = new
+            changed.append(k)
+
+    old_ranges = json.load(open(RANGES)) if os.path.exists(RANGES) else {}
+    ranges_changed = {k: v for k, v in old_ranges.items() if k != 'built'} != {k: v for k, v in ranges.items() if k != 'built'}
+
+    print('values changed:', changed or 'none', '| ranges changed:', ranges_changed)
+    if a.dry_run:
+        for k in changed:
+            print(' ', k, sd['signals'][k])
+        return
+    if changed:
+        sd['updated'] = today.isoformat()
+        with open(DATA, 'w') as f:
+            json.dump(sd, f, indent=2, ensure_ascii=False)
+            f.write('\n')
+    if ranges_changed:
+        json.dump(ranges, open(RANGES, 'w'), separators=(',', ':'))
+
+
+if __name__ == '__main__':
+    main()
