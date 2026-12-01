@@ -87,10 +87,10 @@
   // the values hide themselves instead of going quietly stale.
   var MONTHLY = 75;
   var STALE_BY_ID = { brent: MONTHLY, wti: MONTHLY, spread: MONTHLY, copper: MONTHLY, alum: MONTHLY, gold: MONTHLY,
-    ironore: MONTHLY, urea: MONTHLY, salmon: 28, eur10y: 14, yieldCurve: 14, pmi: 75, defense: 450 };
+    ironore: MONTHLY, urea: MONTHLY, salmon: 28, eur10y: 14, yieldCurve: 14, defense: 450 };
   // Signals for which Signycle has no free, reliable data source. They are not
   // shown anywhere rather than shown with old or unverifiable numbers.
-  var NO_SOURCE = { bdi: 1, vlcc: 1, lng: 1, scfi: 1, pctc: 1, nbsk: 1, rig: 1, flying: 1, wfe: 1, lithium: 1 };
+  var NO_SOURCE = { bdi: 1, vlcc: 1, lng: 1, scfi: 1, pctc: 1, nbsk: 1, rig: 1, flying: 1, wfe: 1, lithium: 1, pmi: 1 };
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
