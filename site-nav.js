@@ -45,7 +45,7 @@
     b.addEventListener('click', function() {
       setPanel(false);
       if (typeof window.openSearch === 'function') window.openSearch();
-      else window.location.href = 'blog.html';
+      else window.location.href = 'blog';
     });
   });
 
