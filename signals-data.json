@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "signals": {
     "brent": {
       "value": 125.0,
@@ -52,10 +52,10 @@
       "auto": true
     },
     "salmon": {
-      "value": 76.15,
+      "value": 77.17,
       "unit": "NOK/kg",
-      "date": "22 Nov 2026",
-      "src": "Statistics Norway (SSB) export price, week 47",
+      "date": "29 Nov 2026",
+      "src": "Statistics Norway (SSB) export price, week 48",
       "auto": true
     },
     "urea": {
@@ -80,7 +80,7 @@
     "eur10y": {
       "value": 3.31,
       "unit": "%",
-      "date": "27 Nov 2026",
+      "date": "30 Nov 2026",
       "src": "European Central Bank, AAA euro area 10-year yield",
       "auto": true
     },
