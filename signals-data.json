@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "signals": {
     "brent": {
       "value": 95.3,
@@ -80,14 +80,14 @@
     "eur10y": {
       "value": 3.35,
       "unit": "%",
-      "date": "1 Dec 2026",
+      "date": "2 Dec 2026",
       "src": "European Central Bank, AAA euro area 10-year yield",
       "auto": true
     },
     "yieldCurve": {
-      "value": 0.21,
+      "value": 0.22,
       "unit": "%",
-      "date": "2 Dec 2026",
+      "date": "3 Dec 2026",
       "src": "FRED T10Y2Y (US 10-year minus 2-year yield)",
       "auto": true
     },
