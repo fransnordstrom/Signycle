@@ -15,21 +15,6 @@
       "src": "World Bank Pink Sheet, November 2026 average",
       "auto": true
     },
-    "vlcc": {
-      "value": 1263569,
-      "unit": "$/day",
-      "date": "6 Nov 2026"
-    },
-    "lng": {
-      "value": 75000,
-      "unit": "$/day",
-      "date": "9 Jun 2026"
-    },
-    "bdi": {
-      "value": 3180,
-      "unit": "pts",
-      "date": "9 Jun 2026"
-    },
     "copper": {
       "value": 13109.0,
       "unit": "$/t",
@@ -96,46 +81,6 @@
       "unit": "% GDP",
       "date": "29 Jun 2026",
       "src": "NATO, 2025 figure for European Allies and Canada combined"
-    },
-    "pmi": {
-      "value": 51.4,
-      "unit": "index",
-      "date": "Feb 2026"
-    },
-    "scfi": {
-      "value": 1850,
-      "unit": "index",
-      "date": "22 Apr 2026"
-    },
-    "nbsk": {
-      "value": 920,
-      "unit": "$/t",
-      "date": "22 Apr 2026"
-    },
-    "pctc": {
-      "value": 28000,
-      "unit": "$/day",
-      "date": "22 Apr 2026"
-    },
-    "rig": {
-      "value": 82,
-      "unit": "%",
-      "date": "22 Apr 2026"
-    },
-    "flying": {
-      "value": 104,
-      "unit": "index",
-      "date": "22 Apr 2026"
-    },
-    "wfe": {
-      "value": 102,
-      "unit": "index",
-      "date": "2025 est."
-    },
-    "lithium": {
-      "value": 17000,
-      "unit": "$/t",
-      "date": "22 Apr 2026"
     },
     "spread": {
       "value": 8.4,

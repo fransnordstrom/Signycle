@@ -58,6 +58,8 @@
       sig.pos = M.position(id, sig, ranges);
       sig.zone = sig.pos ? sig.pos.band : 'none';
     }
+    // Signals with no free, reliable source have no stored value at all; list them as hidden.
+    for (var ns in (M.NO_SOURCE || {})) if (!d.hidden[ns] && !d.signals[ns]) d.hidden[ns] = M.rejectReason(ns, null);
     return d;
   }
 

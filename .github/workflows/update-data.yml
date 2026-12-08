@@ -9,6 +9,9 @@ name: Update data
 on:
   schedule:
     - cron: '41 5 * * *'
+    # Second daily run: GitHub's scheduled runs are best-effort and are sometimes
+    # hours late or skipped. The job only commits when the data changed.
+    - cron: '17 14 * * *'
   workflow_dispatch:
 
 permissions:
