@@ -6,6 +6,7 @@ after tools/update_data.py; it rewrites a page only when its content changed.
   typed by hand. Earlier months' reports are kept as an archive and never rewritten after
   their month has passed.
 - cycle-report.html: the archive of monthly reports.
+- salmon-price-week.html: the latest weekly salmon price against the same week in every year.
 - data-sources.html and data/signycle-percentiles.csv: where each signal's data comes from, and
   Signycle's own calculated statistics for the latest month.
 
@@ -261,7 +262,7 @@ for sid, name, pg, unit, src, kind, freq, r, st in rows:
         s3 = (' %s the %s monthly average since %s.' % (lead, word, mname(when))) if when else (
             ' %s the %s monthly average in the 20 years shown.' % (lead, word))
     if sid == 'salmon':
-        s3 += ' The salmon price is not adjusted for inflation, and it is seasonal, so the comparison with the same month a year earlier says more than the change from the month before.'
+        s3 += ' The salmon price is not adjusted for inflation, and it is seasonal, so the comparison with the same month a year earlier says more than the change from the month before. Week by week: <a href="salmon-price-week">the salmon price this week against every year since 2000</a>.'
     if sid == 'yieldCurve':
         s3 += ' A negative value means the curve is inverted.' if nom < 0 else ' A positive value means the curve is not inverted.'
     sections.append('<div class="cr-sig"><div><h3><a href="%s">%s</a><span class="cr-band">%s</span></h3><p>%s %s%s</p></div>%s</div>' % (
@@ -364,10 +365,93 @@ if write_if_changed('data-sources.html', page(data_title, data_desc, 'data-sourc
                                       'Free downloads of Signycle&rsquo;s own statistics and the weekly salmon price, and the official source for every other signal.', data_body, data_ld)):
     changed.append('data-sources.html')
 
+# ---------- salmon: this week against the same week in every year since 2000 ----------
+weeks = {}
+for line in open('data/salmon-weekly.csv').read().splitlines()[1:]:
+    wk, end, v, *_ = line.split(',')
+    weeks[(int(wk[:4]), int(wk[6:]))] = (float(v), end)
+(ly, lw) = max(weeks)
+cur, cur_end = weeks[(ly, lw)]
+end_d = datetime.date.fromisoformat(cur_end)
+same = sorted(((y, weeks[(y, lw)][0]) for (y, w) in weeks if w == lw and y < ly), key=lambda t: t[0])
+prev = weeks.get((ly, lw - 1)) or weeks.get((ly - 1, max([w for (y, w) in weeks if y == ly - 1] or [52])))
+last_year = weeks.get((ly - 1, lw))
+higher = [y for y, v in same if v > cur]
+best = max(same, key=lambda t: t[1]) if same else None
+recent = [v for y, v in same if y >= ly - 10]
+avg10 = sum(recent) / len(recent) if recent else None
+
+
+def pct(a, b):
+    c = 100 * (a / b - 1)
+    return ('up %.1f%%' % c) if c >= 0.05 else ('down %.1f%%' % -c) if c <= -0.05 else 'unchanged'
+
+
+sal_sent = ['In week %d of %d (ending %s), the export price of fresh Norwegian salmon was NOK %.2f a kilo' % (lw, ly, end_d.strftime('%-d %B'), cur)]
+bits = []
+if prev:
+    bits.append('%s from the week before' % pct(cur, prev[0]))
+if last_year:
+    bits.append('%s from week %d of %d' % (pct(cur, last_year[0]), lw, ly - 1))
+sal_sent[0] += (', ' + ' and '.join(bits) if bits else '') + '.'
+if same:
+    rank = len(higher) + 1
+    sal_sent.append('Compared with week %d in each of the %d earlier years since %d, it ranks %s%s.' % (
+        lw, len(same), same[0][0], 'the highest' if rank == 1 else '%s highest' % ({2: '2nd', 3: '3rd'}.get(rank, '%dth' % rank)),
+        '' if rank == 1 else '; the highest week-%d price was NOK %.2f in %d' % (lw, best[1], best[0])))
+if avg10:
+    sal_sent.append('Over the ten years %d–%d, week %d averaged NOK %.2f, so this week is %s that average.' % (
+        ly - 10, ly - 1, lw, avg10, pct(cur, avg10).replace('up ', '').replace('down ', '') + (' above' if cur > avg10 else ' below') if abs(cur / avg10 - 1) >= 0.0005 else 'in line with'))
+
+# seasonal chart: weekly range of the last ten full years, their median, last year and this year
+W, H, PL, PR, PT, PB = 720, 300, 46, 12, 14, 30
+yrs = list(range(ly - 10, ly))
+band = {}
+for w in range(1, 53):
+    vs = sorted(weeks[(y, w)][0] for y in yrs if (y, w) in weeks)
+    if vs:
+        band[w] = (vs[0], vs[len(vs) // 2] if len(vs) % 2 else (vs[len(vs) // 2 - 1] + vs[len(vs) // 2]) / 2, vs[-1])
+this_year = [(w, weeks[(ly, w)][0]) for w in range(1, 53) if (ly, w) in weeks] or [(1, cur)]  # week 53 is left off the 52-week chart
+prev_year = [(w, weeks[(ly - 1, w)][0]) for w in range(1, 53) if (ly - 1, w) in weeks]
+allv = [x for b in band.values() for x in (b[0], b[2])] + [v for _, v in this_year + prev_year]
+lo_v, hi_v = (min(allv) // 10) * 10, (max(allv) // 10 + 1) * 10
+X = lambda w: PL + (W - PL - PR) * (w - 1) / 51
+Y = lambda v: PT + (H - PT - PB) * (1 - (v - lo_v) / (hi_v - lo_v))
+pl = lambda pts: ' '.join('%.1f,%.1f' % (X(w), Y(v)) for w, v in pts)
+area = ' '.join('%.1f,%.1f' % (X(w), Y(band[w][2])) for w in sorted(band)) + ' ' + ' '.join('%.1f,%.1f' % (X(w), Y(band[w][0])) for w in sorted(band, reverse=True))
+grid = ''.join('<line x1="%d" x2="%d" y1="%.1f" y2="%.1f" stroke="var(--hair)"/><text x="%d" y="%.1f" font-size="10" text-anchor="end" fill="var(--dim)">%d</text>' % (
+    PL, W - PR, Y(v), Y(v), PL - 6, Y(v) + 3, v) for v in range(int(lo_v), int(hi_v) + 1, 20))
+xt = ''.join('<text x="%.1f" y="%d" font-size="10" text-anchor="middle" fill="var(--dim)">%s</text>' % (X(w), H - 8, 'Week %d' % w if w == 1 else str(w)) for w in (1, 10, 20, 30, 40, 52))
+cx, cy = X(this_year[-1][0]), Y(this_year[-1][1])
+svg = ('<svg viewBox="0 0 %d %d" width="100%%" role="img" aria-label="Weekly salmon price: %d so far and %d, against the range and median of %d–%d" style="max-width:%dpx;display:block">' % (W, H, ly, ly - 1, ly - 10, ly - 1, W) +
+       grid + '<polygon points="%s" fill="#dbe7f3" opacity="0.8"/>' % area +
+       '<polyline points="%s" fill="none" stroke="#7b8ca3" stroke-width="1.2" stroke-dasharray="4 3"/>' % pl([(w, band[w][1]) for w in sorted(band)]) +
+       '<polyline points="%s" fill="none" stroke="#94a3b8" stroke-width="1.5"/>' % pl(prev_year) +
+       '<polyline points="%s" fill="none" stroke="var(--green)" stroke-width="2.4"/>' % pl(this_year) +
+       '<circle cx="%.1f" cy="%.1f" r="4" fill="var(--green)"/>' % (cx, cy) + xt + '</svg>')
+legend = ('<p class="foot-note" style="margin-top:0.4rem">Green: %d so far. Grey: %d. Shaded: the lowest to highest price in each week of %d–%d; dashed: their median. NOK per kilo, not adjusted for inflation.</p>' % (ly, ly - 1, ly - 10, ly - 1))
+trows = ''.join('<tr><td>%d</td><td>%.2f</td><td>%s</td></tr>' % (y, v, e(pct(cur, v).replace('up', 'this week is').replace('down', 'this week is') + (' higher' if cur > v else ' lower' if cur < v else ''))) for y, v in reversed(same))
+sal_path = 'salmon-price-week'
+sal_title = 'Salmon Price This Week Against Every Year Since 2000'
+sal_desc = 'The latest weekly export price of Norwegian salmon from Statistics Norway, compared with the same week in every year since 2000. Updated automatically each week.'
+sal_body = ('  <div class="card">\n    <h2>Week %d, %d</h2>\n    <p>%s</p>\n    <div style="margin-top:1rem">%s</div>\n%s\n  </div>\n'
+            '  <div class="card" style="margin-top:1.2rem;">\n    <h2>Week %d in every year</h2>\n    <div class="cr-scroll"><table class="cr-table"><thead><tr><th>Year</th><th>NOK/kg</th><th>This week compared</th></tr></thead><tbody>%s</tbody></table></div>\n  </div>\n'
+            '  <p class="foot-note">Source: <a href="https://www.ssb.no/en/statbank/table/03024">Statistics Norway (SSB), table 03024</a>, weekly export price of fresh farmed salmon (<a href="https://www.ssb.no/en/diverse/lisens">CC BY 4.0</a>). Weeks are ISO weeks; the week ends on the date shown. Prices are in kroner and not adjusted for inflation, so comparisons with early years flatter today&rsquo;s prices. Written by code from the data: no figure on this page is typed by hand. Generated on <span data-generated="%s">%s</span>. Download the full weekly series on <a href="data-sources">data and sources</a>. See also the <a href="signal-salmon-price">salmon signal</a> and the <a href="cycle-report">monthly cycle report</a>. Not financial advice.</p>') % (
+    lw, ly, ' '.join(e(x) for x in sal_sent), svg, legend, lw, trows, TODAY.isoformat(), TODAY.strftime('%-d %b %Y'))
+sal_ld = [crumbs([('Signycle', ''), ('Norwegian salmon', 'signal-salmon-price'), ('Salmon price this week', sal_path)]),
+          {"@context": "https://schema.org", "@type": "Article", "headline": sal_title, "description": sal_desc,
+           "author": {"@type": "Organization", "name": "Signycle", "url": SITE}, "publisher": {"@type": "Organization", "name": "Signycle", "url": SITE,
+           "logo": {"@type": "ImageObject", "url": SITE + "apple-touch-icon.png"}}, "mainEntityOfPage": SITE + sal_path,
+           "image": SITE + "og-image.png", "datePublished": published(sal_path + '.html'), "dateModified": TODAY.isoformat()}]
+if write_if_changed(sal_path + '.html', page(sal_title, sal_desc, sal_path, 'Norwegian salmon &middot; week %d' % lw, 'Salmon price <em>this week</em>',
+                                             'The latest weekly export price, compared with the same week in every year since %d.' % (same[0][0] if same else 2000), sal_body, sal_ld)):
+    changed.append(sal_path + '.html')
+
 # ---------- site search entries for these pages ----------
 si = json.load(open('search-index.json'))
 want = {
-    report_path: (title, desc), 'cycle-report': (arch_title, arch_desc), 'data-sources': (data_title, data_desc)}
+    report_path: (title, desc), 'cycle-report': (arch_title, arch_desc), 'data-sources': (data_title, data_desc),
+    sal_path: (sal_title, sal_desc)}
 for k, (t, d) in want.items():
     entry = {"url": k, "title": t, "desc": d, "category": "tool", "exchange": "", "signal": "", "signals": ["cycle"], "tickers": [],
              "keywords": (t + ' ' + d).lower()}
