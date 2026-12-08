@@ -1,11 +1,12 @@
 """Daily data update for Signycle. Runs in GitHub Actions (.github/workflows/update-data.yml);
 nothing on the site needs to be updated by hand.
 
-It writes two files in the repo root, and only when the data actually changed:
+It writes these files, and only when the data actually changed:
 - signal-ranges.json: 20 years of monthly history for each signal with free long-run data,
   used for the percentile, the 3-month change and the 20-year charts.
 - signals-data.json: the latest official value for those signals. The site shows it when
   the Worker has no live price (and always for urea and salmon, which have no live price).
+- data/salmon-weekly.csv: the weekly salmon export price, republished unchanged (CC BY 4.0).
 
 Run locally:  python3 -I tools/update_data.py [--data DIR] [--pinksheet URL] [--dry-run]
 Downloads go into --data (default: a new temporary directory; treat them as untrusted input).
@@ -186,8 +187,9 @@ def main():
             'from': months[0], 'to': last, 'n': len(win), 'adj': adj, 'src': src, 'note': note,
             'sorted': sorted(r4(x) for x in win),
             'series': [r4(x) for x in win],  # same months in order, for the 20-year chart (real terms if adj)
-            # recent monthly averages in plain (nominal) units, for the 3-month change
-            'recent': {m: r4(ser[m] * cpi.get(m, cpi[cpi_last]) / cpi[cpi_last] if adj else ser[m]) for m in ms[-8:]},
+            # recent monthly averages in plain (nominal) units: the 3-month change on the site,
+            # and the month-on-month and year-on-year changes in the monthly cycle report
+            'recent': {m: r4(ser[m] * cpi.get(m, cpi[cpi_last]) / cpi[cpi_last] if adj else ser[m]) for m in ms[-25:]},
         }
 
     # Latest official values for signals-data.json
@@ -235,6 +237,17 @@ def main():
             f.write('\n')
     if ranges_changed:
         json.dump(ranges, open(RANGES, 'w'), separators=(',', ':'))
+
+    # Weekly salmon export prices from Statistics Norway, republished unchanged under its
+    # CC BY 4.0 licence (https://www.ssb.no/en/diverse/lisens) for the data page.
+    lines = ['week,week_ending,nok_per_kg,source']
+    for y, w, v in salmon_weeks:
+        lines.append('%d-W%02d,%s,%s,Statistics Norway (SSB) table 03024 (CC BY 4.0)' % (y, w, datetime.date.fromisocalendar(y, w, 7).isoformat(), ('%.2f' % v)))
+    os.makedirs(os.path.join(ROOT, 'data'), exist_ok=True)
+    out = os.path.join(ROOT, 'data', 'salmon-weekly.csv')
+    text = '\n'.join(lines) + '\n'
+    if not os.path.exists(out) or open(out).read() != text:
+        open(out, 'w').write(text)
 
 
 if __name__ == '__main__':

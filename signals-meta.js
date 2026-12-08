@@ -276,7 +276,7 @@
     Object.keys(yrs).forEach(function(yy) { var a = yrs[yy]; rows += '<tr><td>' + yy + (a.length < 12 ? ' (' + a.length + ' months)' : '') + '</td><td>' + esc(fmt(a.reduce(function(s, x) { return s + x; }, 0) / a.length, unit)) + '</td></tr>'; });
     el.innerHTML = '<div class="lc-head"><b>' + esc(META[id].name) + ' over 20 years</b><span>' + (r.adj ? 'Monthly averages in today&rsquo;s dollars (adjusted for US inflation)' : 'Monthly averages') +
       '. Shaded: the middle 80% of months. Line: the median.</span></div><div class="lc-wrap">' + g + '<div class="lc-tip" role="status"></div></div>' +
-      '<div class="lc-src">Source: ' + esc(r.src) + '.' + (r.note ? ' ' + esc(r.note) : '') + '</div>' +
+      '<div class="lc-src">Source: ' + esc(r.src) + '.' + (r.note ? ' ' + esc(r.note) : '') + ' <a href="/data-sources">Data and sources</a> &middot; <a href="/cycle-report">Monthly report</a></div>' +
       '<details class="lc-tbl"><summary>Show yearly averages</summary><table><thead><tr><th>Year</th><th>Average' + (r.adj ? ' (today&rsquo;s dollars)' : '') + '</th></tr></thead><tbody>' + rows + '</tbody></table></details>';
     var svg = el.querySelector('svg'), tip = el.querySelector('.lc-tip'), cross = el.querySelector('.lc-cross'), hd = el.querySelector('.lc-hdot'), hit = el.querySelector('.lc-hit');
     function show(i) {

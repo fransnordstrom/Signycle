@@ -1,5 +1,6 @@
-# Daily update: refreshes signal-ranges.json, the noindex rule for thin articles, the sitemap and
-# the official fallback values in
+# Daily update: refreshes signal-ranges.json, the monthly cycle report and data page
+# (tools/gen_reports.py), the noindex rule for thin articles, the sitemap and the official
+# fallback values in
 # signals-data.json from the World Bank, ECB, FRED and Statistics Norway, then commits the
 # change to main, which Cloudflare Pages deploys. See tools/update_data.py.
 # If a source breaks, the job fails (GitHub emails the repo owner) and nothing is changed;
@@ -34,16 +35,17 @@ jobs:
           python-version: '3.11'
       - run: python3 -m pip install openpyxl==3.1.5
       - run: python3 -I tools/update_data.py --data "$RUNNER_TEMP/signycle-data"
+      - run: python3 -I tools/gen_reports.py
       - run: python3 -I tools/index_policy.py
       - run: python3 -I tools/gen_sitemap.py
       - name: Commit if changed
         run: |
-          if [ -z "$(git status --porcelain -- signals-data.json signal-ranges.json sitemap.xml '*.html')" ]; then
+          if [ -z "$(git status --porcelain -- signals-data.json signal-ranges.json sitemap.xml search-index.json data '*.html')" ]; then
             echo "No data changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals-data.json signal-ranges.json sitemap.xml '*.html'
+          git add signals-data.json signal-ranges.json sitemap.xml search-index.json data '*.html'
           git commit -m "Daily data update"
           git push
