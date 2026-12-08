@@ -9,7 +9,7 @@
   var META = M.META, LIVE_IDS = M.LIVE_IDS;
   var ZONE_HEX = M.ZONE_HEX, ZONE_LABEL = M.ZONE_LABEL, MONTHS = M.MONTHS;
   var esc = M.esc, fmt = M.fmt, unitLabel = M.unitLabel;
-  var HISTORY_API = 'https://signycle-signals.fransbgn.workers.dev/api/history';
+  var HISTORY_API = 'https://signycle-signals.signycle-data.workers.dev/api/history';
   var DATA = null;
   var $ = function(id) { return document.getElementById(id); };
   var IS_LIVE = LIVE_IDS.indexOf(SIG) > -1;

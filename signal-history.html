@@ -528,7 +528,7 @@ a.ev-name:hover{color:var(--green);}
 (function() {
   var M = window.SignycleMeta;
   var HIST = ['brent', 'wti', 'spread', 'copper', 'alum', 'gold', 'steel', 'ironore', 'eur10y', 'yieldCurve'];
-  var API = 'https://signycle-signals.fransbgn.workers.dev/api/history';
+  var API = 'https://signycle-signals.signycle-data.workers.dev/api/history';
   var $ = function(id) { return document.getElementById(id); };
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function day(iso) { var d = new Date(iso); return isNaN(d.getTime()) ? '' : d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
@@ -703,7 +703,7 @@ a.ev-name:hover{color:var(--green);}
     </div>
   </div>
 </div>
-<script src="/signals-loader.js?v=7"></script>
+<script src="/signals-loader.js?v=8"></script>
 <script>
 function toggleRegion(id) {
   var sub = document.getElementById(id + '-sub');

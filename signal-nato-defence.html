@@ -472,43 +472,10 @@ a.sc-name:hover{color:var(--green);}
   </div>
 </footer>
 <script src="/signals-meta.js?v=7"></script>
-<script src="/signal-page.js?v=4"></script>
+<script src="/signal-page.js?v=5"></script>
 <script>
-function submitAlertSignup(e, emailId, btnId, msgId) {
-  e.preventDefault();
-  var btn = document.getElementById(btnId);
-  var msg = document.getElementById(msgId);
-  var emailEl = document.getElementById(emailId);
-  var email = emailEl.value.trim();
-  btn.disabled = true;
-  msg.textContent = '';
-  msg.className = 'alert-signup-msg';
-  fetch('https://signycle-signals.fransbgn.workers.dev/api/subscribe', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: email })
-  })
-    .then(function(r) { return r.json().then(function(d) { return { status: r.status, data: d }; }); })
-    .then(function(res) {
-      btn.disabled = false;
-      if (res.status === 200) {
-        msg.textContent = res.data.message === 'Already subscribed' ? 'You’re already on the list.' : 'Check your email to confirm your subscription.';
-        msg.className = 'alert-signup-msg ok';
-        emailEl.value = '';
-      } else {
-        msg.textContent = res.data.error || 'Something went wrong — please try again.';
-        msg.className = 'alert-signup-msg err';
-      }
-    })
-    .catch(function() {
-      btn.disabled = false;
-      msg.textContent = 'Network error — please try again.';
-      msg.className = 'alert-signup-msg err';
-    });
-  return false;
-}
 </script>
-<script src="/signals-loader.js?v=7"></script>
+<script src="/signals-loader.js?v=8"></script>
 <script>
 function toggleRegion(id) {
   var sub = document.getElementById(id + '-sub');

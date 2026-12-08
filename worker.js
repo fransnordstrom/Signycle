@@ -576,7 +576,7 @@ export default {
         // someone who missed or lost the first email.
         let emailResult = null;
         if (env.RESEND_API_KEY && env.ALERT_FROM) {
-          const confirmUrl = 'https://signycle-signals.fransbgn.workers.dev/api/confirm-subscription?email=' +
+          const confirmUrl = 'https://signycle-signals.signycle-data.workers.dev/api/confirm-subscription?email=' +
             encodeURIComponent(entry.email) + '&token=' + entry.token;
           emailResult = await sendConfirmationEmail(env, entry.email, confirmUrl);
         }
@@ -948,7 +948,7 @@ async function sendPublicAlertEmails(env, crossings) {
   for (let i = 0; i < subs.length; i += 100) {
     const chunk = subs.slice(i, i + 100);
     const items = chunk.map(function(s) {
-      const unsubUrl = 'https://signycle-signals.fransbgn.workers.dev/api/unsubscribe?email=' +
+      const unsubUrl = 'https://signycle-signals.signycle-data.workers.dev/api/unsubscribe?email=' +
         encodeURIComponent(s.email) + '&token=' + s.token;
       return {
         from: env.ALERT_FROM,

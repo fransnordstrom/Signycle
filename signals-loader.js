@@ -12,7 +12,7 @@
  * Fires `signalsLoaded` with the data; re-fetches every 2 minutes.
  */
 (function() {
-  var WORKER_URL = 'https://signycle-signals.fransbgn.workers.dev';
+  var WORKER_URL = 'https://signycle-signals.signycle-data.workers.dev';
   var WORKER_SOURCE = WORKER_URL + '/api/signals';
   var FALLBACK_SOURCE = '/signals-data.json';
   var RANGES_SOURCE = '/signal-ranges.json';
