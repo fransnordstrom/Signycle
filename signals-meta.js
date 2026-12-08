@@ -322,9 +322,24 @@
     '.lr-dot{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink,#0c1c2e);border:2px solid #fff;box-shadow:0 0 0 1px rgba(12,28,46,.25)}' +
     '.lr-ticks{position:relative;height:16px;margin-top:4px}.lr-ticks span{position:absolute;transform:translateX(-50%);font-family:var(--mono,monospace);font-size:0.6rem;color:var(--muted,#94a3b8);white-space:nowrap}' +
     '.lr-facts{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin:0.5rem 0 0.4rem}.lr-facts div{background:var(--surface,#f8faf9);border-radius:8px;padding:0.45rem 0.6rem}' +
-    '.lr-facts b{display:block;font-size:0.92rem;color:var(--ink,#0c1c2e);font-variant-numeric:tabular-nums}.lr-facts span{font-size:0.66rem;color:var(--muted,#94a3b8)}';
+    '.lr-facts b{display:block;font-size:0.92rem;color:var(--ink,#0c1c2e);font-variant-numeric:tabular-nums}.lr-facts span{font-size:0.66rem;color:var(--muted,#94a3b8)}' +
+    '.emb-box{margin:0.6rem 0 1rem;font-size:0.8rem;color:var(--text,#475569)}.emb-box summary{cursor:pointer;color:var(--green,#00956e);font-weight:600}' +
+    '.emb-box p{margin:0.5rem 0 0.4rem;line-height:1.5}.emb-box textarea{width:100%;box-sizing:border-box;font:12px/1.45 var(--mono,monospace);padding:0.5rem;border:1px solid var(--border,#e5e9ec);border-radius:8px;resize:vertical;color:var(--ink,#0c1c2e);background:#fff}' +
+    '.emb-copy{margin-top:0.4rem;font:600 0.78rem var(--sans,sans-serif);padding:0.4rem 0.8rem;border-radius:7px;border:1px solid var(--green,#00956e);background:#fff;color:var(--green,#00956e);cursor:pointer}';
   if (typeof document !== 'undefined' && !document.getElementById('lrCss')) {
     var st = document.createElement('style'); st.id = 'lrCss'; st.textContent = css; document.head.appendChild(st);
+  }
+  // "Embed this chart": copy the embed code from the box's text area.
+  if (typeof document !== 'undefined' && !window.__sgEmbCopy) {
+    window.__sgEmbCopy = true;
+    document.addEventListener('click', function(e) {
+      var b = e.target.closest && e.target.closest('.emb-copy');
+      if (!b) return;
+      var ta = b.parentNode.querySelector('textarea');
+      var done = function() { b.textContent = 'Copied'; setTimeout(function() { b.textContent = 'Copy code'; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done, function() { ta.select(); });
+      else { ta.select(); try { document.execCommand('copy'); done(); } catch (err) {} }
+    });
   }
 
   window.SignycleMeta = { SECTORS: SECTORS, META: META, LIVE_IDS: LIVE_IDS, PLAUSIBLE: PLAUSIBLE, BANDS: BANDS,

@@ -65,6 +65,11 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+# ── Embeddable charts: other sites may show these in an iframe ──
+/embed/*
+  ! X-Frame-Options
+  X-Robots-Tag: noindex
+
 # ── Repository files that are deployed but are not pages: keep them out of search ──
 /tools/*
   X-Robots-Tag: noindex
