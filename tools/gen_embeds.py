@@ -25,7 +25,7 @@ CHARTS = {
 }
 SITE = 'https://signycle.com/'
 HEIGHT = 460
-META_V, LOADER_V = 9, 10
+META_V, LOADER_V = 10, 11
 
 
 def e(x):

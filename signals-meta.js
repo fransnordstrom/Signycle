@@ -133,9 +133,9 @@
   function freshness(sig) {
     if (sig.live) return { live: true, text: 'Live', stale: false };
     var d = parseManualDate(sig.date);
-    if (!d) return { live: false, text: 'Updated by hand · ' + (sig.date || 'date unknown'), stale: true, days: null };
+    if (!d) return { live: false, text: 'Date unknown', stale: true, days: null };
     var days = Math.floor((Date.now() - d.getTime()) / 86400000);
-    return { live: false, text: (sig.auto ? 'Updated automatically · ' : 'Updated by hand · ') + sig.date, stale: days > (STALE_BY_ID[sig.id] || STALE_DAYS), days: days };
+    return { live: false, text: (sig.auto ? 'Updated automatically · ' : 'Published figure · ') + sig.date, stale: days > (STALE_BY_ID[sig.id] || STALE_DAYS), days: days };
   }
 
   // Why a value is not shown, or null if it can be shown.

@@ -453,6 +453,7 @@ a.sc-name:hover{color:var(--green);}
 .nc-top a{font-size:0.95rem;font-weight:700;color:var(--ink);text-decoration:none;}
 .nc-top a:hover{color:var(--green);}
 .nc-v{font-size:1.25rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+.nc-v.nc-none{font-size:0.85rem;font-weight:500;color:var(--ink-4, #6b7280);}
 .nc-f{font-size:0.7rem;color:var(--muted);}
 .nc-f.stale{color:#a35a00;}
 .nc ul{list-style:none;margin:0.3rem 0 0;padding:0.5rem 0 0;border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:0.35rem;}
@@ -489,9 +490,9 @@ a.sc-name:hover{color:var(--green);}
 <div class="wrap">
   <div class="nw" style="margin-top:0.4rem;">
     <div class="nc" data-sig="brent"><div class="nc-top"><a href="signal-brent-crude">Brent crude</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=Brent+crude+oil+price" target="_blank" rel="noopener">Latest news: Brent crude ↗</a></li></ul></div>
-    <div class="nc" data-sig="vlcc"><div class="nc-top"><a href="signal-vlcc-rate">VLCC tanker rate</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=VLCC+tanker+rates" target="_blank" rel="noopener">Latest news: VLCC tanker rate ↗</a></li></ul></div>
-    <div class="nc" data-sig="bdi"><div class="nc-top"><a href="signal-baltic-dry-index">Baltic Dry Index</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=Baltic+Dry+Index" target="_blank" rel="noopener">Latest news: Baltic Dry Index ↗</a></li><li><a href="https://www.hellenicshippingnews.com/category/shipping-news/dry-bulk-market/" target="_blank" rel="noopener">Hellenic Shipping News: dry bulk ↗</a></li></ul></div>
-    <div class="nc" data-sig="lng"><div class="nc-top"><a href="signal-lng-freight-rate">LNG carrier rate</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=LNG+shipping+rates" target="_blank" rel="noopener">Latest news: LNG carrier rate ↗</a></li></ul></div>
+    <div class="nc" data-sig="vlcc"><div class="nc-top"><a href="signal-vlcc-rate">VLCC tanker rate</a><span class="nc-z"></span></div><div class="nc-v nc-none">No free data source, so no value shown</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=VLCC+tanker+rates" target="_blank" rel="noopener">Latest news: VLCC tanker rate ↗</a></li></ul></div>
+    <div class="nc" data-sig="bdi"><div class="nc-top"><a href="signal-baltic-dry-index">Baltic Dry Index</a><span class="nc-z"></span></div><div class="nc-v nc-none">No free data source, so no value shown</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=Baltic+Dry+Index" target="_blank" rel="noopener">Latest news: Baltic Dry Index ↗</a></li><li><a href="https://www.hellenicshippingnews.com/category/shipping-news/dry-bulk-market/" target="_blank" rel="noopener">Hellenic Shipping News: dry bulk ↗</a></li></ul></div>
+    <div class="nc" data-sig="lng"><div class="nc-top"><a href="signal-lng-freight-rate">LNG carrier rate</a><span class="nc-z"></span></div><div class="nc-v nc-none">No free data source, so no value shown</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=LNG+shipping+rates" target="_blank" rel="noopener">Latest news: LNG carrier rate ↗</a></li></ul></div>
     <div class="nc" data-sig="copper"><div class="nc-top"><a href="signal-lme-copper">Copper</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=copper+price" target="_blank" rel="noopener">Latest news: Copper ↗</a></li></ul></div>
     <div class="nc" data-sig="alum"><div class="nc-top"><a href="signal-aluminium-price">Aluminium</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=aluminium+price" target="_blank" rel="noopener">Latest news: Aluminium ↗</a></li></ul></div>
     <div class="nc" data-sig="gold"><div class="nc-top"><a href="signal-gold-price">Gold</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=gold+price" target="_blank" rel="noopener">Latest news: Gold ↗</a></li></ul></div>
@@ -501,9 +502,9 @@ a.sc-name:hover{color:var(--green);}
     <div class="nc" data-sig="urea"><div class="nc-top"><a href="signal-urea-price">Urea</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=urea+fertilizer+price" target="_blank" rel="noopener">Latest news: Urea ↗</a></li></ul></div>
     <div class="nc" data-sig="defense"><div class="nc-top"><a href="signal-nato-defence">NATO defence spending</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=NATO+defence+spending" target="_blank" rel="noopener">Latest news: NATO defence spending ↗</a></li><li><a href="https://www.defensenews.com/global/europe/" target="_blank" rel="noopener">Defense News: Europe ↗</a></li></ul></div>
     <div class="nc" data-sig="eur10y"><div class="nc-top"><a href="signal-eur-10y-rate">EUR 10Y rate</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=ECB+interest+rates+bond+yields" target="_blank" rel="noopener">Latest news: EUR 10Y rate ↗</a></li></ul></div>
-    <div class="nc" data-sig="pmi"><div class="nc-top"><a href="signal-global-pmi">Global manufacturing PMI</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=manufacturing+PMI" target="_blank" rel="noopener">Latest news: Global manufacturing PMI ↗</a></li></ul></div>
-    <div class="nc" data-sig="scfi"><div class="nc-top"><a href="signal-scfi-container">SCFI container freight</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=container+freight+rates" target="_blank" rel="noopener">Latest news: SCFI container freight ↗</a></li></ul></div>
-    <div class="nc" data-sig="lithium"><div class="nc-top"><a href="signal-lithium-carbonate">Lithium</a><span class="nc-z"></span></div><div class="nc-v">–</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=lithium+price" target="_blank" rel="noopener">Latest news: Lithium ↗</a></li></ul></div>
+    <div class="nc" data-sig="pmi"><div class="nc-top"><a href="signal-global-pmi">Global manufacturing PMI</a><span class="nc-z"></span></div><div class="nc-v nc-none">No free data source, so no value shown</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=manufacturing+PMI" target="_blank" rel="noopener">Latest news: Global manufacturing PMI ↗</a></li></ul></div>
+    <div class="nc" data-sig="scfi"><div class="nc-top"><a href="signal-scfi-container">SCFI container freight</a><span class="nc-z"></span></div><div class="nc-v nc-none">No free data source, so no value shown</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=container+freight+rates" target="_blank" rel="noopener">Latest news: SCFI container freight ↗</a></li></ul></div>
+    <div class="nc" data-sig="lithium"><div class="nc-top"><a href="signal-lithium-carbonate">Lithium</a><span class="nc-z"></span></div><div class="nc-v nc-none">No free data source, so no value shown</div><div class="nc-f"></div><ul><li><a href="https://news.google.com/search?q=lithium+price" target="_blank" rel="noopener">Latest news: Lithium ↗</a></li></ul></div>
   </div>
   <div class="sec-head"><div><h2 class="sec-title">More research</h2></div></div>
   <div class="rel-links"><a href="live-signals">All live signals</a><a href="blog">All articles</a><a href="podcasts">Podcasts</a></div>
@@ -531,7 +532,7 @@ a.sc-name:hover{color:var(--green);}
   </div>
 </footer>
 
-<script src="/signals-meta.js?v=9"></script>
+<script src="/signals-meta.js?v=10"></script>
 
 <script>
 (function() {
@@ -543,7 +544,7 @@ a.sc-name:hover{color:var(--green);}
       var z = M.ZONE_HEX[s.zone] ? s.zone : 'neutral', f = M.freshness(s);
       c.querySelector('.nc-v').textContent = M.fmt(parseFloat(s.value), s.unit) + ' ' + M.unitLabel(s.unit);
       c.querySelector('.nc-z').innerHTML = '<span class="badge ' + z + '">' + M.ZONE_LABEL[z] + '</span>';
-      var fe = c.querySelector('.nc-f'); fe.textContent = f.live ? 'Live' : f.text.replace('Manual · ', 'Updated ') + (f.stale ? ' · may be out of date' : ''); fe.classList.toggle('stale', !!f.stale);
+      var fe = c.querySelector('.nc-f'); fe.textContent = f.live ? 'Live' : f.text + (f.stale ? ' · may be out of date' : ''); fe.classList.toggle('stale', !!f.stale);
     });
   }
   document.addEventListener('signalsLoaded', function(e) { render(e.detail || window.SignycleData); });
@@ -557,12 +558,16 @@ a.sc-name:hover{color:var(--green);}
   var INDEX=null, isOpen=false, selIdx=-1;
   var ICONS={article:'📊',exchange:'🏛️',tool:'📡',compare:'📈',guide:'📖',page:'🔵'};
 
-  // Load index once
-  fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){INDEX=d;}).catch(function(){});
+  // Load the index the first time search is opened, not on every page view
+  var loading=false;
+  function loadIndex(){
+    if(INDEX||loading) return; loading=true;
+    fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){INDEX=d;runSearch();}).catch(function(){loading=false;});
+  }
 
   window.openSearch=function(){
     if(isOpen) return;
-    isOpen=true; selIdx=-1;
+    isOpen=true; selIdx=-1; loadIndex();
     document.getElementById('searchOverlay').classList.add('open');
     document.body.style.overflow='hidden';
     setTimeout(function(){
@@ -698,7 +703,7 @@ a.sc-name:hover{color:var(--green);}
     </div>
   </div>
 </div>
-<script src="/signals-loader.js?v=10"></script>
+<script src="/signals-loader.js?v=11"></script>
 <script>
 function toggleRegion(id) {
   var sub = document.getElementById(id + '-sub');

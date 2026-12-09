@@ -547,9 +547,9 @@ a.lc-name:hover{color:var(--green);}
     <span>Much of this site is written with AI, and not every page is individually reviewed &middot; <a href="about#how-its-made">How it&rsquo;s made</a></span>
   </div>
 </footer>
-<script src="/signals-meta.js?v=9"></script>
+<script src="/signals-meta.js?v=10"></script>
 <script src="/blog-article.js?v=6"></script>
-<script src="/signals-loader.js?v=10"></script>
+<script src="/signals-loader.js?v=11"></script>
 <script>
 function toggleRegion(id) {
   var sub = document.getElementById(id + '-sub');
@@ -593,12 +593,16 @@ document.addEventListener('DOMContentLoaded', function() {
   var INDEX=null, isOpen=false, selIdx=-1;
   var ICONS={article:'📊',exchange:'🏛️',tool:'📡',compare:'📈',guide:'📖',page:'🔵'};
 
-  // Load index once
-  fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){INDEX=d;}).catch(function(){});
+  // Load the index the first time search is opened, not on every page view
+  var loading=false;
+  function loadIndex(){
+    if(INDEX||loading) return; loading=true;
+    fetch('/search-index.json').then(function(r){return r.json();}).then(function(d){INDEX=d;runSearch();}).catch(function(){loading=false;});
+  }
 
   window.openSearch=function(){
     if(isOpen) return;
-    isOpen=true; selIdx=-1;
+    isOpen=true; selIdx=-1; loadIndex();
     document.getElementById('searchOverlay').classList.add('open');
     document.body.style.overflow='hidden';
     setTimeout(function(){
