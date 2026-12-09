@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-MXQHBG9KDV"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-MXQHBG9KDV');</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Coming Soon: Signycle Roadmap and Waitlist | Signycle</title>
@@ -640,7 +637,6 @@ document.getElementById('csForm').addEventListener('submit', function(e) {
   var exchanges = Array.from(document.querySelectorAll('input[name="exchanges"]:checked')).map(function(c) { return c.value; }).join(', ');
   var sector = document.querySelector('[name="sector"]').value;
   var role = document.querySelector('[name="role"]').value;
-  if (typeof gtag !== 'undefined') gtag('event', 'pro_waitlist_signup', { 'event_category': 'Pro', 'event_label': role || 'unspecified' });
   function fail() { btn.disabled = false; btn.textContent = 'Join waitlist →'; msg.textContent = 'Something went wrong. Please try again.'; msg.className = 'cs-msg err'; }
   fetch('https://formspree.io/f/xreyaazr', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
