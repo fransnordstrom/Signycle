@@ -34,7 +34,7 @@
   function withMeta(cb) {
     if (window.SignycleMeta) return cb();
     var s = document.createElement('script');
-    s.src = '/signals-meta.js?v=10';
+    s.src = '/signals-meta.js?v=11';
     s.onload = cb;
     s.onerror = cb;
     document.head.appendChild(s);

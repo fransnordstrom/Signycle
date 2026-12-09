@@ -7,9 +7,9 @@
 :root{
   --sx-bg:#f6f8f7;--sx-card:#fff;--sx-surface:#f8faf9;
   --sx-border:#e2e8e5;--sx-hair:#eef2f0;
-  --sx-ink:#0c1c2e;--sx-text:#475569;--sx-dim:#6b7f78;--sx-muted:#94a3b8;
-  --sx-green:#00956e;--sx-green-dark:#007a5a;
-  --sx-buy:#00956e;--sx-neutral:#64748b;--sx-warn:#d97706;--sx-sell:#dc2626;
+  --sx-ink:#0c1c2e;--sx-text:#475569;--sx-dim:#56665f;--sx-muted:#5f6b7a;
+  --sx-green:#007a5a;--sx-green-dark:#00654a;
+  --sx-buy:#007a5a;--sx-neutral:#64748b;--sx-warn:#d97706;--sx-sell:#dc2626;
   --sx-buy-t:#d7efe6;--sx-neutral-t:#e8edeb;--sx-warn-t:#fbe9cf;--sx-sell-t:#fbdcdc;
   --sx-sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
   --sx-mono:'IBM Plex Mono',ui-monospace,monospace;

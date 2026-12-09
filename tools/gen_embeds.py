@@ -25,7 +25,7 @@ CHARTS = {
 }
 SITE = 'https://signycle.com/'
 HEIGHT = 460
-META_V, LOADER_V = 10, 11
+META_V, LOADER_V = 11, 12
 
 
 def e(x):
@@ -43,7 +43,7 @@ def embed_page(sid, name, page, unit):
 <link rel="canonical" href="{SITE}{page}">
 <base target="_blank">
 <style>
-:root{{--ink:#0c1c2e;--text:#475569;--muted:#94a3b8;--green:#00956e;--border:#e5e9ec;--surface:#f8faf9;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;}}
+:root{{--ink:#0c1c2e;--text:#475569;--muted:#5f6b7a;--green:#007a5a;--border:#e5e9ec;--surface:#f8faf9;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;}}
 html,body{{margin:0;background:#fff;color:var(--text);font-family:var(--sans);}}
 .emb{{padding:12px 14px 10px;border:1px solid var(--border);border-radius:12px;}}
 .emb-credit{{font-size:12px;line-height:1.5;margin-top:8px;color:var(--muted);}}

@@ -97,7 +97,7 @@
       var chg = (last / first - 1) * 100;
       txt = (chg >= 0 ? '▲ +' : '▼ −') + Math.abs(chg).toFixed(1) + '%';
     }
-    $('histChg').textContent = txt + ' over ' + RANGE_TXT[histRange];
+    $('histChg').textContent = txt + ' over ' + RANGE_TXT[histRange] + ', in the recorded live prices';
     $('histChg').style.color = 'var(--text)';
     chartState = { pts: pts, unit: unit, t: null };
     drawChart(-1);
@@ -151,7 +151,7 @@
       ctx.fillText(fmt(v, st.unit).replace(/^\$|^NOK /, ''), pad.l - 6, y + 3);
     });
     if (t) {
-      [[t.sell, 'SELL', '#dc2626'], [t.warnSell, 'NEAR SELL', '#c26a00'], [t.buy, 'BUY', '#00956e']].forEach(function(l) {
+      [[t.sell, 'SELL', '#dc2626'], [t.warnSell, 'NEAR SELL', '#c26a00'], [t.buy, 'BUY', '#007a5a']].forEach(function(l) {
         if (l[0] < lo || l[0] > hi) return;
         var y = Math.round(yp(l[0])) + 0.5;
         ctx.strokeStyle = l[2]; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
