@@ -40,12 +40,15 @@ UA = 'Mozilla/5.0 (compatible; signycle-data-update)'
 def get(url, path, post=None, ua=None):
     if os.path.exists(path) and os.path.getsize(path) > 1000:
         return path
-    cmd = ['curl', '-sfL', '--retry', '3', '-m', '120', '-o', path, url]
+    # Retry patiently: a source that is briefly down or slow should not fail the day's update.
+    cmd = ['curl', '-sSfL', '--retry', '5', '--retry-delay', '20', '--retry-all-errors', '-m', '120', '-o', path, url]
     if ua:  # FRED refuses browser-like user agents, so this is only set where needed
         cmd[1:1] = ['-A', ua]
     if post:
         cmd[1:1] = ['-X', 'POST', '-H', 'Content-Type: application/json', '-d', post]
-    subprocess.run(cmd, check=True)
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        fail('download failed (curl exit %d) for %s: %s' % (r.returncode, url.split('?')[0], r.stderr.strip()[-300:]))
     return path
 
 
@@ -72,6 +75,8 @@ def month_end(ym):
 
 
 def fail(msg):
+    # The '::error::' line shows the reason at the top of the GitHub Actions run page.
+    print('::error title=Data update stopped::' + msg)
     print('ERROR:', msg, file=sys.stderr)
     sys.exit(1)
 
