@@ -410,7 +410,6 @@
 /blog-ongc-brent-crude-cycle.html /blog-ongc-brent-crude-cycle 301
 /blog-orbia-cycle.html /blog-orbia-cycle 301
 /blog-orsted-cycle.html /blog-orsted-cycle 301
-/blog-oslo-bors-investor-guide.html /blog-oslo-bors-investor-guide 301
 /blog-oslo-bors-vs-nyse.html /blog-oslo-bors-vs-nyse 301
 /blog-outokumpu-cycle.html /blog-outokumpu-steel-cycle 301
 /blog-outokumpu-cycle /blog-outokumpu-steel-cycle 301
@@ -1222,8 +1221,8 @@
 /blog-swedish-materials-cycle /blog-stockholm-investor-guide 301
 /blog-swedish-real-estate-cycle.html /blog-stockholm-investor-guide 301
 /blog-swedish-real-estate-cycle /blog-stockholm-investor-guide 301
-/blog-what-is-oslo-bors.html /blog-oslo-bors-investor-guide 301
-/blog-what-is-oslo-bors /blog-oslo-bors-investor-guide 301
+/blog-what-is-oslo-bors.html /oslo-bors 301
+/blog-what-is-oslo-bors /oslo-bors 301
 /blog-singapore-cyclical-stocks.html /blog-singapore-investor-guide 301
 /blog-singapore-cyclical-stocks /blog-singapore-investor-guide 301
 /blog-precious-metals-cycle.html /precious-metals-cycle 301
@@ -1234,8 +1233,8 @@
 /blog-2020-bulkers-bdi.html /signal-baltic-dry-index 301
 /blog-2020-bulkers-bdi /signal-baltic-dry-index 301
 # Retired pages (Nov 2026)
-/blog-osebx-index-guide.html /blog-oslo-bors-investor-guide 301
-/blog-osebx-index-guide /blog-oslo-bors-investor-guide 301
+/blog-osebx-index-guide.html /oslo-bors 301
+/blog-osebx-index-guide /oslo-bors 301
 # Retired pages (Nov 2026)
 /blog-baoshan-steel-cycle.html /blog-baowu-steel-cycle 301
 /blog-baoshan-steel-cycle /blog-baowu-steel-cycle 301
@@ -1368,3 +1367,7 @@
 /compare-dbs-vs-uob /blog-dbs-ocbc-uob-singapore-banks-cycle 301
 /blog-chevron-brent-cycle.html /signal-brent-crude 301
 /blog-chevron-brent-cycle /signal-brent-crude 301
+
+# Investor guides merged into their exchange pages (rebuild, December 2026)
+/blog-oslo-bors-investor-guide.html /oslo-bors 301
+/blog-oslo-bors-investor-guide /oslo-bors 301

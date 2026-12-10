@@ -36,6 +36,7 @@ jobs:
       - run: python3 -m pip install openpyxl==3.1.5
       - run: python3 -I tools/update_data.py --data "$RUNNER_TEMP/signycle-data"
       - run: python3 -I tools/gen_reports.py
+      - run: python3 -I tools/gen_exchange_data.py
       - run: python3 -I tools/index_policy.py
       - run: python3 -I tools/gen_sitemap.py
       - name: Commit if changed
