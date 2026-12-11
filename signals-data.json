@@ -63,16 +63,16 @@
       "auto": true
     },
     "eur10y": {
-      "value": 3.23,
+      "value": 3.2,
       "unit": "%",
-      "date": "9 Dec 2026",
+      "date": "10 Dec 2026",
       "src": "European Central Bank, AAA euro area 10-year yield",
       "auto": true
     },
     "yieldCurve": {
-      "value": 0.15,
+      "value": 0.14,
       "unit": "%",
-      "date": "10 Dec 2026",
+      "date": "11 Dec 2026",
       "src": "FRED T10Y2Y (US 10-year minus 2-year yield)",
       "auto": true
     },
