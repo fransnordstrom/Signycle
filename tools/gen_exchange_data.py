@@ -24,7 +24,7 @@ NAMES = {'brent': 'Brent crude', 'wti': 'WTI crude', 'spread': 'Brent–WTI spre
          'steel': 'US hot-rolled steel', 'defense': 'NATO defence spending'}
 NO_SOURCE = {'bdi': 'dry bulk rates (Baltic Dry Index)', 'vlcc': 'crude tanker rates (VLCC)', 'lng': 'LNG carrier rates',
              'scfi': 'container freight rates', 'pctc': 'car carrier rates', 'nbsk': 'pulp prices', 'rig': 'offshore rig utilisation',
-             'flying': 'air passenger traffic', 'wfe': 'semiconductor equipment spending', 'lithium': 'lithium prices', 'pmi': 'the global PMI'}
+             'flying': 'wide-body flying hours', 'wfe': 'semiconductor equipment spending', 'lithium': 'lithium prices', 'pmi': 'the global PMI'}
 PAGES = {'brent': 'signal-brent-crude', 'copper': 'signal-lme-copper', 'alum': 'signal-aluminium-price', 'gold': 'signal-gold-price',
          'ironore': 'signal-iron-ore-price', 'urea': 'signal-urea-price', 'salmon': 'signal-salmon-price', 'eur10y': 'signal-eur-10y-rate',
          'steel': 'signal-us-hrc-steel', 'defense': 'signal-nato-defence', 'bdi': 'signal-baltic-dry-index', 'vlcc': 'signal-vlcc-rate',
@@ -59,12 +59,14 @@ def link(sid, text):
 
 
 def drivers(rows):
-    by = {}
+    by, other = {}, {}
     for r in rows:
         if r[3]:
             by.setdefault(r[3], []).append(r[0])
+        elif len(r) > 4 and r[4]:
+            other.setdefault(r[4], []).append(r[0])
     order = sorted(by, key=lambda k: (-len(by[k]), k))
-    tracked, untracked = [], []
+    tracked, untracked, nohist = [], [], []
     for sid in order:
         names = by[sid]
         who = ', '.join(names[:-1]) + ' and ' + names[-1] if len(names) > 1 else names[0]
@@ -74,12 +76,21 @@ def drivers(rows):
             tracked.append('<li><b>%s</b> (%d %s: %s). In %s its monthly average was %s, higher than in %d%% of the months in the past 20 years%s.</li>' % (
                 link(sid, NAMES.get(sid, sid)), len(names), 'stock' if len(names) == 1 else 'stocks', html.escape(who),
                 month_label(to), label, pct, ', in today’s money' if ranges[sid]['adj'] else ''))
+        elif sid in NO_SOURCE:
+            untracked.append('%s (%s)' % (link(sid, NO_SOURCE[sid]), html.escape(who)))
         else:
-            untracked.append('%s (%s)' % (link(sid, NO_SOURCE.get(sid, NAMES.get(sid, sid))), html.escape(who)))
-    out = '<ul class="drv">' + ''.join(tracked) + '</ul>'
+            nohist.append('%s (%s)' % (link(sid, NAMES.get(sid, sid)), html.escape(who)))
+    out = '<ul class="drv">' + ''.join(tracked) + '</ul>' if tracked else ''
+    if nohist:
+        out += ('<p>Signycle shows a current value but no 20-year history for %s, so it does not place it in a range.</p>'
+                % '; '.join(nohist))
     if untracked:
-        out += ('<p>The other stocks follow prices Signycle has no free, reliable source for, so it shows no reading for them: %s.</p>'
-                % '; '.join(untracked))
+        out += ('<p>%s follow prices Signycle has no free, reliable source for, so it shows no reading for them: %s.</p>'
+                % ('The other stocks' if tracked or nohist else 'These stocks', '; '.join(untracked)))
+    if other:
+        out += '<p>%s</p>' % ' '.join('%s %s most tied to %s, which Signycle does not track.' % (
+            html.escape(', '.join(v[:-1]) + ' and ' + v[-1] if len(v) > 1 else v[0]), 'are' if len(v) > 1 else 'is',
+            html.escape(k[0].lower() + k[1:])) for k, v in other.items())
     return out
 
 

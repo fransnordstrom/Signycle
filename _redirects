@@ -140,7 +140,6 @@
 /blog-coal-india-pmi-cycle.html /blog-coal-india-pmi-cycle 301
 /blog-compound-interest-long-term.html /blog-compound-interest-long-term 301
 /blog-conocophillips-brent-cycle.html /blog-conocophillips-brent-cycle 301
-/blog-copenhagen-investor-guide.html /blog-copenhagen-investor-guide 301
 /blog-coromandel-international-cycle.html /blog-coromandel-international-cycle 301
 /blog-coronado-global-cycle.html /blog-coronado-global-cycle 301
 /blog-cosco-shipping-bdi-cycle.html /blog-cosco-shipping-bdi-cycle 301
@@ -252,7 +251,6 @@
 /blog-helleniq-brent-cycle.html /blog-helleniq-brent-cycle 301
 /blog-helleniq-energy-cycle.html /blog-helleniq-brent-cycle 301
 /blog-helleniq-energy-cycle /blog-helleniq-brent-cycle 301
-/blog-helsinki-investor-guide.html /blog-helsinki-investor-guide 301
 /blog-henan-shenhuo-cycle.html /blog-henan-shenhuo-cycle 301
 /blog-hensoldt-cycle.html /blog-hensoldt-cycle 301
 /blog-hensoldt-defense-cycle.html /signal-nato-defence 301
@@ -530,7 +528,6 @@
 /blog-stellantis-auto-cycle.html /blog-stellantis-auto-cycle 301
 /blog-stellantis-cycle.html /blog-stellantis-auto-cycle 301
 /blog-stellantis-cycle /blog-stellantis-auto-cycle 301
-/blog-stockholm-investor-guide.html /blog-stockholm-investor-guide 301
 /blog-stora-enso-cycle.html /blog-stora-enso-cycle 301
 /blog-subsea7-brent-cycle.html /blog-subsea7-brent-cycle 301
 /blog-suez-canal-bank-cycle.html /blog-suez-canal-bank-cycle 301
@@ -1183,12 +1180,12 @@
 /blog-how-to-start-investing-cyclicals /blog-how-to-invest-cyclical-stocks 301
 /blog-amsterdam-stocks-cycle.html /blog-amsterdam-investor-guide 301
 /blog-amsterdam-stocks-cycle /blog-amsterdam-investor-guide 301
-/blog-copenhagen-stocks-cycle.html /blog-copenhagen-investor-guide 301
-/blog-copenhagen-stocks-cycle /blog-copenhagen-investor-guide 301
+/blog-copenhagen-stocks-cycle.html /nasdaq-copenhagen 301
+/blog-copenhagen-stocks-cycle /nasdaq-copenhagen 301
 /blog-frankfurt-stocks-cycle.html /blog-frankfurt-investor-guide 301
 /blog-frankfurt-stocks-cycle /blog-frankfurt-investor-guide 301
-/blog-helsinki-stocks-cycle.html /blog-helsinki-investor-guide 301
-/blog-helsinki-stocks-cycle /blog-helsinki-investor-guide 301
+/blog-helsinki-stocks-cycle.html /nasdaq-helsinki 301
+/blog-helsinki-stocks-cycle /nasdaq-helsinki 301
 /blog-paris-stocks-cycle.html /blog-paris-investor-guide 301
 /blog-paris-stocks-cycle /blog-paris-investor-guide 301
 /blog-warsaw-stocks-cycle.html /blog-warsaw-investor-guide 301
@@ -1211,16 +1208,16 @@
 /blog-madrid-stocks-cycle /bolsa-madrid 301
 /blog-dublin-stocks-cycle.html /euronext-dublin 301
 /blog-dublin-stocks-cycle /euronext-dublin 301
-/blog-swedish-energy-cycle.html /blog-stockholm-investor-guide 301
-/blog-swedish-energy-cycle /blog-stockholm-investor-guide 301
-/blog-swedish-financials-cycle.html /blog-stockholm-investor-guide 301
-/blog-swedish-financials-cycle /blog-stockholm-investor-guide 301
-/blog-swedish-industrials-cycle.html /blog-stockholm-investor-guide 301
-/blog-swedish-industrials-cycle /blog-stockholm-investor-guide 301
-/blog-swedish-materials-cycle.html /blog-stockholm-investor-guide 301
-/blog-swedish-materials-cycle /blog-stockholm-investor-guide 301
-/blog-swedish-real-estate-cycle.html /blog-stockholm-investor-guide 301
-/blog-swedish-real-estate-cycle /blog-stockholm-investor-guide 301
+/blog-swedish-energy-cycle.html /nasdaq-stockholm 301
+/blog-swedish-energy-cycle /nasdaq-stockholm 301
+/blog-swedish-financials-cycle.html /nasdaq-stockholm 301
+/blog-swedish-financials-cycle /nasdaq-stockholm 301
+/blog-swedish-industrials-cycle.html /nasdaq-stockholm 301
+/blog-swedish-industrials-cycle /nasdaq-stockholm 301
+/blog-swedish-materials-cycle.html /nasdaq-stockholm 301
+/blog-swedish-materials-cycle /nasdaq-stockholm 301
+/blog-swedish-real-estate-cycle.html /nasdaq-stockholm 301
+/blog-swedish-real-estate-cycle /nasdaq-stockholm 301
 /blog-what-is-oslo-bors.html /oslo-bors 301
 /blog-what-is-oslo-bors /oslo-bors 301
 /blog-singapore-cyclical-stocks.html /blog-singapore-investor-guide 301
@@ -1371,3 +1368,9 @@
 # Investor guides merged into their exchange pages (rebuild, December 2026)
 /blog-oslo-bors-investor-guide.html /oslo-bors 301
 /blog-oslo-bors-investor-guide /oslo-bors 301
+/blog-stockholm-investor-guide.html /nasdaq-stockholm 301
+/blog-stockholm-investor-guide /nasdaq-stockholm 301
+/blog-copenhagen-investor-guide.html /nasdaq-copenhagen 301
+/blog-copenhagen-investor-guide /nasdaq-copenhagen 301
+/blog-helsinki-investor-guide.html /nasdaq-helsinki 301
+/blog-helsinki-investor-guide /nasdaq-helsinki 301
