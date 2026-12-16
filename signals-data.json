@@ -70,9 +70,9 @@
       "auto": true
     },
     "yieldCurve": {
-      "value": 0.17,
+      "value": 0.19,
       "unit": "%",
-      "date": "15 Dec 2026",
+      "date": "16 Dec 2026",
       "src": "FRED T10Y2Y (US 10-year minus 2-year yield)",
       "auto": true
     },
