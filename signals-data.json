@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18",
+  "updated": "2026-12-20",
   "signals": {
     "brent": {
       "value": 95.3,
@@ -70,9 +70,9 @@
       "auto": true
     },
     "yieldCurve": {
-      "value": 0.18,
+      "value": 0.17,
       "unit": "%",
-      "date": "17 Dec 2026",
+      "date": "18 Dec 2026",
       "src": "FRED T10Y2Y (US 10-year minus 2-year yield)",
       "auto": true
     },
