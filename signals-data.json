@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "signals": {
     "brent": {
       "value": 95.3,
@@ -63,9 +63,9 @@
       "auto": true
     },
     "eur10y": {
-      "value": 3.24,
+      "value": 3.26,
       "unit": "%",
-      "date": "18 Dec 2026",
+      "date": "21 Dec 2026",
       "src": "European Central Bank, AAA euro area 10-year yield",
       "auto": true
     },
